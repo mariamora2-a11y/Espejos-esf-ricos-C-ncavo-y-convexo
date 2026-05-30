@@ -1,0 +1,2014 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cuaderno — Espejos Esféricos · Cóncavo y Convexo</title>
+    <meta name="description" content="Cuaderno interactivo de óptica geométrica: espejos esféricos cóncavos y convexos con simulaciones, gráficas HD y ecuación de Gauss.">
+    <link href="https://fonts.googleapis.com/css2?family=Crimson+Text:ital,wght@0,400;0,600;0,700;1,400&family=Nunito:wght@400;600;700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        window.MathJax = {
+            tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] },
+            svg: { fontCache: 'global' },
+            startup: { typeset: false }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        :root {
+            --bg-app: #E0E4EA;
+            --page-bg: #F8FAFF;
+            --text-color: #2A3A5A;
+            --grid-color: rgba(100,140,200,0.10);
+            --c-plateado-bg: #F0F4FF; --c-plateado-border: #8AAAD0;
+            --c-azul-bg: #E0ECFF; --c-azul-border: #5080C0;
+            --c-rojo-bg: #FFF0F0; --c-rojo-border: #D05050;
+            --c-verde-bg: #E8FFF4; --c-verde-border: #40B880;
+            --c-dorado-bg: #FFF8E0; --c-dorado-border: #C0A030;
+            --c-lavanda-bg: #F4EEFF; --c-lavanda-border: #9060D0;
+            --c-melocoton-bg: #FFF4EC; --c-melocoton-border: #D08050;
+            --c-cian-bg: #E8F8FF; --c-cian-border: #40A8C8;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background-color: var(--bg-app);
+            font-family: 'Crimson Text', Georgia, serif;
+            color: var(--text-color);
+            display: flex; flex-direction: column;
+            justify-content: center; align-items: center;
+            min-height: 100vh; overflow: hidden;
+        }
+
+        /* ── TOOLBAR ── */
+        .toolbar {
+            position: fixed; top: 0; left: 0; width: 100%;
+            background: #F8FAFF; border-bottom: 2px solid #C8D8F0;
+            padding: 10px 20px; display: flex; gap: 15px; align-items: center;
+            z-index: 1000; box-shadow: 0 2px 10px rgba(50,80,150,0.1);
+        }
+        .tool-btn {
+            background: none; border: 2px solid #8AAAD0; border-radius: 8px;
+            padding: 6px 12px; cursor: pointer; font-family: 'Nunito'; font-weight: 600;
+            color: #4A6A90; transition: all 0.2s; font-size: 13px;
+        }
+        .tool-btn:hover { background: #E0ECFF; transform: translateY(-1px); }
+        .tool-btn:active { transform: translateY(0); }
+        .color-picker { display: flex; gap: 8px; }
+        .color-dot {
+            width: 24px; height: 24px; border-radius: 50%; cursor: pointer;
+            border: 2px solid transparent; transition: all 0.2s;
+        }
+        .color-dot.active { border-color: #2A3A5A; transform: scale(1.15); box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
+        .c-blue { background: #AAD0FF; } .c-red { background: #FFB0B0; } .c-green { background: #A0FFD0; }
+
+        /* ── TYPOGRAPHY ── */
+        h1, h2, h3, h4 { font-family: 'Nunito', sans-serif; margin-bottom: 15px; color: #2A3A6A; }
+        h1 { font-size: 28px; text-shadow: 1px 1px 2px rgba(200,216,240,0.8); }
+        h2 { font-size: 22px; display: flex; align-items: center; gap: 10px; }
+        h3 { font-size: 18px; }
+        h4 { font-size: 16px; }
+        p { font-size: 15px; line-height: 1.8; text-align: justify; margin-bottom: 16px; }
+        ul, ol { margin-left: 20px; margin-bottom: 16px; font-size: 15px; line-height: 1.8; }
+
+        /* ── NOTEBOOK WRAPPER ── */
+        .notebook-wrapper {
+            position: relative; width: 1100px; height: 750px;
+            display: flex; perspective: 1400px; margin-top: 50px;
+        }
+        .page {
+            position: absolute; width: 50%; height: 100%;
+            background-color: var(--page-bg);
+            background-image:
+                linear-gradient(var(--grid-color) 0.5px, transparent 0.5px),
+                linear-gradient(90deg, var(--grid-color) 0.5px, transparent 0.5px);
+            background-size: 24px 24px; background-position: 0 0;
+            border-radius: 8px;
+            box-shadow: 0 4px 28px rgba(50,80,150,0.15), 0 0 0 1px rgba(100,140,200,0.1);
+            transform-style: preserve-3d;
+        }
+        .page.left {
+            left: 0; padding: 40px 30px 40px 60px;
+            border-right: none; border-top-right-radius: 0; border-bottom-right-radius: 0;
+            transform-origin: right center;
+        }
+        .page.right {
+            right: 0; padding: 40px 32px 40px 50px;
+            border-left: none; border-top-left-radius: 0; border-bottom-left-radius: 0;
+            transform-origin: left center;
+        }
+        .page-content {
+            width: 100%; height: 100%; position: relative; z-index: 2;
+            overflow-y: auto; overflow-x: hidden; padding-right: 10px;
+        }
+        .page-content::-webkit-scrollbar { width: 5px; }
+        .page-content::-webkit-scrollbar-thumb { background: #C8D8F0; border-radius: 3px; }
+        .page-content::-webkit-scrollbar-track { background: transparent; }
+        .page-num {
+            position: absolute; bottom: 15px; font-size: 12px; color: #8A9AB8;
+            font-family: 'Poppins';
+        }
+        .left .page-num { left: 32px; }
+        .right .page-num { right: 32px; }
+
+        /* ── SPIRAL SVG ── */
+        .spiral-container {
+            position: absolute; left: 50%; top: 15px; bottom: 15px; width: 44px;
+            transform: translateX(-50%); display: flex; flex-direction: column;
+            justify-content: space-evenly; z-index: 50; pointer-events: none;
+        }
+        .spiral-ring-svg { width: 40px; height: 20px; }
+
+        /* ── 3D FLIP ANIMATION ── */
+        .flipping-page {
+            z-index: 100; transition: transform 0.7s ease-in-out;
+        }
+        .flipping-page .front, .flipping-page .back {
+            position: absolute; width: 100%; height: 100%; backface-visibility: hidden;
+            background-color: var(--page-bg);
+            background-image:
+                linear-gradient(var(--grid-color) 0.5px, transparent 0.5px),
+                linear-gradient(90deg, var(--grid-color) 0.5px, transparent 0.5px);
+            background-size: 24px 24px; border-radius: 8px;
+            box-shadow: inset 0 0 20px rgba(80,120,200,0.1);
+        }
+        .flipping-page .front {
+            padding: 40px 32px 40px 50px;
+            border-top-left-radius: 0; border-bottom-left-radius: 0;
+        }
+        .flipping-page .back {
+            padding: 40px 30px 40px 60px;
+            border-top-right-radius: 0; border-bottom-right-radius: 0;
+            transform: rotateY(180deg); background-color: #EEF2FA;
+        }
+        .flipping { transform: rotateY(-180deg); box-shadow: 0 20px 50px rgba(80,120,200,0.25); }
+        .reset { transition: none !important; transform: rotateY(0deg) !important; }
+
+        /* ── TABS ── */
+        .tabs {
+            position: absolute; right: -42px; top: 40px;
+            display: flex; flex-direction: column; gap: 8px; z-index: 10;
+        }
+        .tab {
+            width: 42px; padding: 10px 5px; border-radius: 0 8px 8px 0;
+            color: white; font-family: 'Poppins'; font-size: 10px; font-weight: bold;
+            writing-mode: vertical-rl; text-align: center; cursor: pointer;
+            box-shadow: 2px 2px 5px rgba(0,0,0,0.12); transition: all 0.2s;
+            user-select: none;
+        }
+        .tab:hover { width: 50px; box-shadow: 3px 3px 8px rgba(0,0,0,0.2); }
+
+        /* ── BOXES ── */
+        .box {
+            border-radius: 12px; border: 2px solid; padding: 16px; margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(50,80,150,0.05);
+        }
+        .box-plateado { background: var(--c-plateado-bg); border-color: var(--c-plateado-border); }
+        .box-azul { background: var(--c-azul-bg); border-color: var(--c-azul-border); }
+        .box-rojo { background: var(--c-rojo-bg); border-color: var(--c-rojo-border); }
+        .box-verde { background: var(--c-verde-bg); border-color: var(--c-verde-border); }
+        .box-dorado { background: var(--c-dorado-bg); border-color: var(--c-dorado-border); }
+        .box-lavanda { background: var(--c-lavanda-bg); border-color: var(--c-lavanda-border); }
+        .box-melocoton { background: var(--c-melocoton-bg); border-color: var(--c-melocoton-border); }
+        .box-cian { background: var(--c-cian-bg); border-color: var(--c-cian-border); }
+
+        /* ── FORMULAS ── */
+        .formula-box {
+            background: #FFFFFF; border: 1.5px solid #8AAAD0; border-radius: 10px;
+            padding: 12px 20px; text-align: center; margin: 15px auto; width: fit-content;
+            box-shadow: 0 2px 8px rgba(50,80,150,0.12); font-size: 16px;
+        }
+
+        /* ── PILLS ── */
+        .pill {
+            display: inline-block; padding: 2px 10px; border-radius: 12px;
+            font-size: 0.85em; font-weight: 700; margin: 0 2px;
+        }
+        .p-plat { background: #E0E8F5; color: #4A6A90; border: 1px solid #8AAAD0; }
+        .p-azul { background: #D0E0F5; color: #2A5A90; border: 1px solid #5080C0; }
+        .p-rojo { background: #FFD0D0; color: #A03030; border: 1px solid #D05050; }
+        .p-verd { background: #C0E8D0; color: #208050; border: 1px solid #40B880; }
+        .p-dora { background: #F5E8C0; color: #907020; border: 1px solid #C0A030; }
+        .p-lava { background: #E0D0F5; color: #6030A0; border: 1px solid #9060D0; }
+        .p-cian { background: #C0E8F5; color: #207090; border: 1px solid #40A8C8; }
+        .p-melo { background: #FFE4D0; color: #905030; border: 1px solid #D08050; }
+
+        /* ── CANVAS CONTAINERS ── */
+        .canvas-container {
+            width: 100%; background: #F8FAFF; border: 1.5px solid #5080C0; border-radius: 10px;
+            box-shadow: inset 0 0 10px rgba(80,120,200,0.05), 0 4px 10px rgba(80,120,200,0.15);
+            margin-bottom: 20px; overflow: hidden; position: relative;
+        }
+        canvas { display: block; width: 100%; cursor: crosshair; }
+        .sim-controls {
+            padding: 10px; background: #E0ECFF; border-top: 1.5px solid #5080C0;
+            display: flex; gap: 12px; align-items: center; flex-wrap: wrap;
+        }
+        .sim-controls input[type="range"] { flex: 1; accent-color: #5080C0; }
+        .sim-label { font-size: 12px; font-weight: bold; color: #2A3A6A; font-family: 'Nunito'; }
+        .sim-badge {
+            position: absolute; top: 8px; right: 8px; padding: 4px 10px; border-radius: 5px;
+            font-weight: bold; font-size: 11px; background: rgba(255,255,255,0.92);
+            border: 1px solid #5080C0; pointer-events: none; font-family: 'Nunito'; color: #2A5A90;
+        }
+
+        /* ── TABLES ── */
+        table {
+            width: 100%; border-collapse: collapse; margin-bottom: 15px;
+            background: white; border-radius: 8px; overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05); font-size: 13px;
+        }
+        th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid #E0E4EA; }
+        th { background: #9060D0; color: white; font-family: 'Nunito'; font-size: 12px; }
+        tr:nth-child(even) { background: #F8FAFF; }
+
+        /* ── CHAPTER HEADER ── */
+        .chapter-header {
+            position: relative; margin-bottom: 20px; padding-bottom: 8px;
+        }
+        .chapter-header h2 { margin-bottom: 5px; }
+        .chapter-line {
+            height: 3px; border-radius: 2px; margin-top: 5px;
+        }
+
+        /* ── SVG DIAGRAMS ── */
+        .svg-diagram {
+            width: 100%; border-radius: 8px; margin: 10px 0 15px 0;
+            background: rgba(248,250,255,0.5);
+        }
+
+        /* ── NAV BUTTONS ── */
+        .nav-btn {
+            position: absolute; bottom: -50px; background: #F0F4FF; border: 2px solid #8AAAD0;
+            padding: 8px 20px; border-radius: 20px; font-family: 'Nunito'; font-weight: bold;
+            color: #4A6A90; cursor: pointer; transition: 0.2s;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1); font-size: 14px;
+        }
+        .nav-btn:hover { background: #E0ECFF; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+        .nav-btn:active { transform: translateY(0); }
+        .btn-prev { left: 0; } .btn-next { right: 0; }
+
+        /* ── PROGRESS BAR ── */
+        .progress-bar {
+            position: fixed; top: 52px; left: 0; height: 3px; z-index: 999;
+            background: linear-gradient(90deg, #8AAAD0, #C8D8F0, #5080C0);
+            transition: width 0.3s ease;
+            box-shadow: 0 0 6px rgba(80,130,200,0.4);
+        }
+
+        /* ── FOOTER ── */
+        .footer {
+            position: fixed; bottom: 0; width: 100%; height: 28px; background: #F8FAFF;
+            border-top: 1px solid #C8D8F0; display: flex; justify-content: center;
+            align-items: center; font-size: 12px; color: #8A9AB8; z-index: 1000;
+            font-family: 'Poppins';
+        }
+
+        /* ── HIGHLIGHT ── */
+        .highlighted { border-radius: 3px; padding: 0 2px; }
+
+        /* ── COVER ANIMATIONS ── */
+        @keyframes rayTravel {
+            0% { stroke-dashoffset: 200; opacity: 0; }
+            10% { opacity: 1; }
+            80% { opacity: 1; }
+            100% { stroke-dashoffset: 0; opacity: 0; }
+        }
+        @keyframes rayTravelReverse {
+            0% { stroke-dashoffset: -200; opacity: 0; }
+            10% { opacity: 1; }
+            80% { opacity: 1; }
+            100% { stroke-dashoffset: 0; opacity: 0; }
+        }
+        @keyframes pulseGlow {
+            0%, 100% { filter: drop-shadow(0 0 3px rgba(80,128,192,0.3)); }
+            50% { filter: drop-shadow(0 0 8px rgba(80,128,192,0.6)); }
+        }
+        @keyframes titleGlow {
+            0%, 100% { text-shadow: 2px 2px 4px #C8D8F0, 0 0 10px rgba(138,170,208,0.3); }
+            50% { text-shadow: 2px 2px 4px #C8D8F0, 0 0 20px rgba(138,170,208,0.5); }
+        }
+        @keyframes fadeInUp {
+            0% { opacity: 0; transform: translateY(15px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        .cover-title {
+            font-family: 'Nunito', sans-serif; font-size: 32px; font-weight: 800;
+            text-align: center; margin-top: 30px; color: #2A3A6A;
+            animation: titleGlow 3s ease-in-out infinite;
+            line-height: 1.3;
+        }
+        .cover-subtitle {
+            text-align: center; font-size: 14px; color: #4A6A90; margin-bottom: 15px;
+            font-weight: 600; font-family: 'Poppins'; letter-spacing: 0.5px;
+            animation: fadeInUp 1s ease 0.5s both;
+        }
+        .cover-authors {
+            text-align: center; font-size: 13px; color: #8A9AB8;
+            font-family: 'Poppins'; margin-top: 10px;
+        }
+
+        /* ── NUMBERED LIST BADGES ── */
+        .num-badge {
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 22px; height: 22px; border-radius: 50%; color: white;
+            font-family: 'Nunito'; font-weight: 800; font-size: 12px;
+            margin-right: 6px; flex-shrink: 0;
+        }
+
+        /* Responsive Canvas */
+        .canvas-wrap { position: relative; }
+    </style>
+</head>
+<body>
+
+    <!-- ═══ TOOLBAR ═══ -->
+    <div class="toolbar">
+        <span style="font-family:'Nunito'; font-weight:bold; color:#4A6A90; font-size:14px;">✏️ Subrayador:</span>
+        <div class="color-picker">
+            <div class="color-dot c-blue active" onclick="setColor('#AAD0FF', this)"></div>
+            <div class="color-dot c-red" onclick="setColor('#FFB0B0', this)"></div>
+            <div class="color-dot c-green" onclick="setColor('#A0FFD0', this)"></div>
+        </div>
+        <button class="tool-btn" onclick="highlightSelection()">Subrayar Selección</button>
+        <button class="tool-btn" onclick="clearHighlights()">Borrar Subrayados</button>
+        <div style="flex:1"></div>
+        <button class="tool-btn" onclick="toggleFullscreen()">⛶ Pantalla Completa</button>
+    </div>
+
+    <!-- ═══ PROGRESS BAR ═══ -->
+    <div class="progress-bar" id="progress-bar" style="width:0%"></div>
+
+    <!-- ═══ NOTEBOOK ═══ -->
+    <div class="notebook-wrapper">
+        <!-- Tabs -->
+        <div class="tabs">
+            <div class="tab" style="background:#8AAAD0;" onclick="goToSpread(1)" title="Conceptos Generales">Cap 1</div>
+            <div class="tab" style="background:#5080C0;" onclick="goToSpread(2)" title="Espejos Cóncavos">Cap 2</div>
+            <div class="tab" style="background:#40B880;" onclick="goToSpread(5)" title="Espejos Convexos">Cap 3</div>
+            <div class="tab" style="background:#C0A030;" onclick="goToSpread(7)" title="Ecuación de Gauss">Cap 4</div>
+            <div class="tab" style="background:#9060D0;" onclick="goToSpread(8)" title="Tablas de Imágenes">Cap 5</div>
+            <div class="tab" style="background:#40A8C8;" onclick="goToSpread(9)" title="Aplicaciones">Cap 6</div>
+        </div>
+
+        <!-- Spiral -->
+        <div class="spiral-container" id="spirals"></div>
+
+        <!-- Pages -->
+        <div class="page left" id="left-page">
+            <div class="page-content" id="content-left"></div>
+            <div class="page-num" id="num-left"></div>
+        </div>
+        <div class="page right" id="right-page">
+            <div class="page-content" id="content-right"></div>
+            <div class="page-num" id="num-right"></div>
+        </div>
+
+        <button class="nav-btn btn-prev" onclick="flipPrev()">◀ Anterior</button>
+        <button class="nav-btn btn-next" onclick="flipNext()">Siguiente ▶</button>
+    </div>
+
+    <div class="footer">© María Fernanda Mora | Salomé Muñoz</div>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <!-- ═══ TEMPLATES DE CONTENIDO ═══ -->
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <div id="templates" style="display:none;">
+
+        <!-- ═══ SPREAD 0: PORTADA ═══ -->
+        <div id="p0-l">
+            <div class="cover-title">CUADERNO<br>ESPEJOS ESFÉRICOS</div>
+            <div class="cover-subtitle">Óptica Geométrica · Espejo Cóncavo · Espejo Convexo · Ecuación de Gauss</div>
+
+            <!-- SVG Portada: Espejo Cóncavo con rayos convergentes -->
+            <svg viewBox="0 0 460 280" class="svg-diagram" style="margin-top:10px;">
+                <defs>
+                    <linearGradient id="mirrorGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#C8D8F0"/>
+                        <stop offset="50%" stop-color="#8AAAD0"/>
+                        <stop offset="100%" stop-color="#C8D8F0"/>
+                    </linearGradient>
+                    <linearGradient id="goldRay" x1="0" y1="0" x2="1" y2="0">
+                        <stop offset="0%" stop-color="#FFD700" stop-opacity="0.8"/>
+                        <stop offset="100%" stop-color="#C0A030" stop-opacity="0.9"/>
+                    </linearGradient>
+                    <filter id="glowF">
+                        <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+                        <feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge>
+                    </filter>
+                </defs>
+
+                <!-- Título sección -->
+                <text x="230" y="22" text-anchor="middle" font-family="Nunito" font-size="13" fill="#4A6A90" font-weight="700">ESPEJO CÓNCAVO — Convergente</text>
+
+                <!-- Eje principal -->
+                <line x1="30" y1="150" x2="430" y2="150" stroke="#8A9AB8" stroke-width="1" stroke-dasharray="8,4"/>
+
+                <!-- Espejo cóncavo (arco) -->
+                <path d="M 370 60 Q 310 150 370 240" fill="none" stroke="url(#mirrorGrad)" stroke-width="6" stroke-linecap="round"/>
+                <!-- Hatching reflejo -->
+                <path d="M 372 70 L 380 62 M 372 90 L 380 82 M 372 110 L 380 102 M 372 130 L 380 122 M 372 150 L 380 142 M 372 170 L 380 162 M 372 190 L 380 182 M 372 210 L 380 202 M 372 230 L 380 222" stroke="#A0B8D8" stroke-width="1.5"/>
+
+                <!-- Punto F -->
+                <circle cx="270" cy="150" r="4" fill="#D05050" filter="url(#glowF)"/>
+                <text x="270" y="172" text-anchor="middle" font-family="Nunito" font-size="14" fill="#D05050" font-weight="700">F</text>
+
+                <!-- Punto C -->
+                <circle cx="170" cy="150" r="4" fill="#5080C0"/>
+                <text x="170" y="172" text-anchor="middle" font-family="Nunito" font-size="14" fill="#5080C0" font-weight="700">C</text>
+
+                <!-- Punto V -->
+                <circle cx="370" cy="150" r="3" fill="#2A3A5A"/>
+                <text x="370" y="172" text-anchor="middle" font-family="Nunito" font-size="12" fill="#2A3A5A" font-weight="600">V</text>
+
+                <!-- 5 Rayos dorados convergentes animados -->
+                <g>
+                    <line x1="30" y1="90" x2="340" y2="90" stroke="url(#goldRay)" stroke-width="2" stroke-dasharray="200" stroke-dashoffset="200">
+                        <animate attributeName="stroke-dashoffset" values="200;0" dur="2.5s" repeatCount="indefinite"/>
+                    </line>
+                    <line x1="340" y1="90" x2="270" y2="150" stroke="#C0A030" stroke-width="2" stroke-dasharray="200" stroke-dashoffset="200">
+                        <animate attributeName="stroke-dashoffset" values="200;0" dur="2.5s" begin="1.2s" repeatCount="indefinite"/>
+                    </line>
+                </g>
+                <g>
+                    <line x1="30" y1="120" x2="345" y2="120" stroke="url(#goldRay)" stroke-width="2" stroke-dasharray="200" stroke-dashoffset="200">
+                        <animate attributeName="stroke-dashoffset" values="200;0" dur="2.5s" begin="0.3s" repeatCount="indefinite"/>
+                    </line>
+                    <line x1="345" y1="120" x2="270" y2="150" stroke="#C0A030" stroke-width="2" stroke-dasharray="200" stroke-dashoffset="200">
+                        <animate attributeName="stroke-dashoffset" values="200;0" dur="2.5s" begin="1.5s" repeatCount="indefinite"/>
+                    </line>
+                </g>
+                <g>
+                    <line x1="30" y1="150" x2="365" y2="150" stroke="url(#goldRay)" stroke-width="2" stroke-dasharray="200" stroke-dashoffset="200">
+                        <animate attributeName="stroke-dashoffset" values="200;0" dur="2.5s" begin="0.6s" repeatCount="indefinite"/>
+                    </line>
+                </g>
+                <g>
+                    <line x1="30" y1="180" x2="345" y2="180" stroke="url(#goldRay)" stroke-width="2" stroke-dasharray="200" stroke-dashoffset="200">
+                        <animate attributeName="stroke-dashoffset" values="200;0" dur="2.5s" begin="0.9s" repeatCount="indefinite"/>
+                    </line>
+                    <line x1="345" y1="180" x2="270" y2="150" stroke="#C0A030" stroke-width="2" stroke-dasharray="200" stroke-dashoffset="200">
+                        <animate attributeName="stroke-dashoffset" values="200;0" dur="2.5s" begin="2.1s" repeatCount="indefinite"/>
+                    </line>
+                </g>
+                <g>
+                    <line x1="30" y1="210" x2="340" y2="210" stroke="url(#goldRay)" stroke-width="2" stroke-dasharray="200" stroke-dashoffset="200">
+                        <animate attributeName="stroke-dashoffset" values="200;0" dur="2.5s" begin="1.2s" repeatCount="indefinite"/>
+                    </line>
+                    <line x1="340" y1="210" x2="270" y2="150" stroke="#C0A030" stroke-width="2" stroke-dasharray="200" stroke-dashoffset="200">
+                        <animate attributeName="stroke-dashoffset" values="200;0" dur="2.5s" begin="2.4s" repeatCount="indefinite"/>
+                    </line>
+                </g>
+
+                <!-- Etiqueta -->
+                <text x="230" y="268" text-anchor="middle" font-family="Poppins" font-size="11" fill="#8A9AB8">Los rayos paralelos convergen en el foco F</text>
+            </svg>
+
+            <div class="cover-authors">María Fernanda Mora · Salomé Muñoz</div>
+        </div>
+
+        <div id="p0-r">
+            <!-- SVG Portada derecha: Espejo Convexo con rayos divergentes -->
+            <svg viewBox="0 0 460 250" class="svg-diagram" style="margin-top:20px;">
+                <text x="230" y="22" text-anchor="middle" font-family="Nunito" font-size="13" fill="#208050" font-weight="700">ESPEJO CONVEXO — Divergente</text>
+
+                <!-- Eje principal -->
+                <line x1="30" y1="135" x2="430" y2="135" stroke="#8A9AB8" stroke-width="1" stroke-dasharray="8,4"/>
+
+                <!-- Espejo convexo (arco) -->
+                <path d="M 100 50 Q 160 135 100 220" fill="none" stroke="url(#mirrorGrad)" stroke-width="6" stroke-linecap="round"/>
+                <path d="M 98 60 L 90 52 M 98 80 L 90 72 M 98 100 L 90 92 M 98 120 L 90 112 M 98 140 L 90 132 M 98 160 L 90 152 M 98 180 L 90 172 M 98 200 L 90 192 M 98 215 L 90 207" stroke="#A0B8D8" stroke-width="1.5"/>
+
+                <!-- F' virtual (detrás) -->
+                <circle cx="190" cy="135" r="4" fill="#D05050" opacity="0.6"/>
+                <text x="190" y="157" text-anchor="middle" font-family="Nunito" font-size="14" fill="#D05050" font-weight="700" opacity="0.7">F'</text>
+
+                <!-- C' -->
+                <circle cx="280" cy="135" r="4" fill="#5080C0" opacity="0.6"/>
+                <text x="280" y="157" text-anchor="middle" font-family="Nunito" font-size="14" fill="#5080C0" font-weight="700" opacity="0.7">C'</text>
+
+                <!-- V' -->
+                <circle cx="100" cy="135" r="3" fill="#2A3A5A"/>
+                <text x="100" y="157" text-anchor="middle" font-family="Nunito" font-size="12" fill="#2A3A5A" font-weight="600">V'</text>
+
+                <!-- 5 Rayos plateados divergentes -->
+                <g>
+                    <line x1="430" y1="85" x2="125" y2="85" stroke="#8AAAD0" stroke-width="2" stroke-dasharray="200" stroke-dashoffset="-200">
+                        <animate attributeName="stroke-dashoffset" values="-200;0" dur="2.5s" repeatCount="indefinite"/>
+                    </line>
+                    <line x1="125" y1="85" x2="30" y2="60" stroke="#8AAAD0" stroke-width="2" stroke-dasharray="200" stroke-dashoffset="-200">
+                        <animate attributeName="stroke-dashoffset" values="-200;0" dur="2.5s" begin="1.2s" repeatCount="indefinite"/>
+                    </line>
+                    <!-- Extension punteada al foco virtual -->
+                    <line x1="125" y1="85" x2="190" y2="135" stroke="#D08050" stroke-width="1.5" stroke-dasharray="5,4" opacity="0.6"/>
+                </g>
+                <g>
+                    <line x1="430" y1="110" x2="118" y2="110" stroke="#8AAAD0" stroke-width="2" stroke-dasharray="200" stroke-dashoffset="-200">
+                        <animate attributeName="stroke-dashoffset" values="-200;0" dur="2.5s" begin="0.4s" repeatCount="indefinite"/>
+                    </line>
+                    <line x1="118" y1="110" x2="30" y2="92" stroke="#8AAAD0" stroke-width="2" stroke-dasharray="200" stroke-dashoffset="-200">
+                        <animate attributeName="stroke-dashoffset" values="-200;0" dur="2.5s" begin="1.6s" repeatCount="indefinite"/>
+                    </line>
+                    <line x1="118" y1="110" x2="190" y2="135" stroke="#D08050" stroke-width="1.5" stroke-dasharray="5,4" opacity="0.6"/>
+                </g>
+                <g>
+                    <line x1="430" y1="135" x2="100" y2="135" stroke="#8AAAD0" stroke-width="2" stroke-dasharray="200" stroke-dashoffset="-200">
+                        <animate attributeName="stroke-dashoffset" values="-200;0" dur="2.5s" begin="0.8s" repeatCount="indefinite"/>
+                    </line>
+                </g>
+                <g>
+                    <line x1="430" y1="160" x2="118" y2="160" stroke="#8AAAD0" stroke-width="2" stroke-dasharray="200" stroke-dashoffset="-200">
+                        <animate attributeName="stroke-dashoffset" values="-200;0" dur="2.5s" begin="1.0s" repeatCount="indefinite"/>
+                    </line>
+                    <line x1="118" y1="160" x2="30" y2="178" stroke="#8AAAD0" stroke-width="2" stroke-dasharray="200" stroke-dashoffset="-200">
+                        <animate attributeName="stroke-dashoffset" values="-200;0" dur="2.5s" begin="2.2s" repeatCount="indefinite"/>
+                    </line>
+                    <line x1="118" y1="160" x2="190" y2="135" stroke="#D08050" stroke-width="1.5" stroke-dasharray="5,4" opacity="0.6"/>
+                </g>
+                <g>
+                    <line x1="430" y1="185" x2="125" y2="185" stroke="#8AAAD0" stroke-width="2" stroke-dasharray="200" stroke-dashoffset="-200">
+                        <animate attributeName="stroke-dashoffset" values="-200;0" dur="2.5s" begin="1.4s" repeatCount="indefinite"/>
+                    </line>
+                    <line x1="125" y1="185" x2="30" y2="210" stroke="#8AAAD0" stroke-width="2" stroke-dasharray="200" stroke-dashoffset="-200">
+                        <animate attributeName="stroke-dashoffset" values="-200;0" dur="2.5s" begin="2.6s" repeatCount="indefinite"/>
+                    </line>
+                    <line x1="125" y1="185" x2="190" y2="135" stroke="#D08050" stroke-width="1.5" stroke-dasharray="5,4" opacity="0.6"/>
+                </g>
+
+                <text x="230" y="240" text-anchor="middle" font-family="Poppins" font-size="11" fill="#8A9AB8">Las prolongaciones convergen en el foco virtual F'</text>
+            </svg>
+
+            <h2 style="font-size:18px; margin-top:15px;">Índice de Contenidos</h2>
+            <div class="box box-plateado" style="padding:12px 16px;">
+                <ul style="margin-bottom:0; font-size:14px; line-height:2;">
+                    <li><b>Capítulo 1:</b> Conceptos Generales y Elementos</li>
+                    <li><b>Capítulo 2:</b> Espejos Cóncavos — Rayos Notables</li>
+                    <li><b>Capítulo 3:</b> Espejos Convexos — Foco Virtual</li>
+                    <li><b>Capítulo 4:</b> Ecuación de Gauss y Magnificación</li>
+                    <li><b>Capítulo 5:</b> Tablas de Imágenes y Gráficas HD</li>
+                    <li><b>Capítulo 6:</b> Aplicaciones Reales y Conclusiones</li>
+                </ul>
+            </div>
+            <div class="box box-rojo" style="padding:10px 14px;">
+                <p style="margin-bottom:0; font-size:13px;"><b>Nota:</b> En este cuaderno se usa $d_o$ (distancia objeto) y $d_i$ (distancia imagen) siguiendo el estándar moderno de la Ecuación de Gauss. En la literatura clásica se usan $p$ y $q$ respectivamente.</p>
+            </div>
+        </div>
+
+        <!-- ═══ SPREAD 1: CAP 1 — CONCEPTOS GENERALES ═══ -->
+        <div id="p1-l">
+            <div class="chapter-header">
+                <h2>
+                    <svg width="28" height="28" viewBox="0 0 28 28"><circle cx="14" cy="14" r="12" fill="#8AAAD0" opacity="0.2" stroke="#8AAAD0" stroke-width="2"/><text x="14" y="19" text-anchor="middle" font-family="Nunito" font-size="14" fill="#4A6A90" font-weight="800">1</text></svg>
+                    Conceptos Generales
+                </h2>
+                <div class="chapter-line" style="background: linear-gradient(90deg, #8AAAD0, #C8D8F0, transparent);"></div>
+            </div>
+
+            <div class="box box-plateado">
+                <p>Un <span class="pill p-plat">espejo esférico</span> es un sistema óptico constituido por una porción de superficie esférica recubierta por un material reflectante. Si la superficie reflectora está situada en la cara interior de la esfera se dice que el espejo es <span class="pill p-azul">cóncavo</span>. Si está situada en la cara exterior se denomina <span class="pill p-verd">convexo</span>.</p>
+            </div>
+
+            <h3 style="color:#4A6A90">Características ópticas fundamentales</h3>
+            <ul>
+                <li><span class="num-badge" style="background:#8AAAD0;">1</span><b>Centro de curvatura <span class="pill p-plat">C</span>:</b> Es el centro de la superficie esférica que constituye el espejo.</li>
+                <li><span class="num-badge" style="background:#8AAAD0;">2</span><b>Radio de curvatura <span class="pill p-plat">R</span>:</b> Es el radio de dicha superficie.</li>
+                <li><span class="num-badge" style="background:#8AAAD0;">3</span><b>Vértice <span class="pill p-plat">V</span>:</b> Coincide con el centro geométrico del espejo.</li>
+                <li><span class="num-badge" style="background:#8AAAD0;">4</span><b>Eje principal:</b> Es la recta que une el centro de curvatura C con el vértice V.</li>
+                <li><span class="num-badge" style="background:#8AAAD0;">5</span><b>Foco <span class="pill p-rojo">F</span>:</b> Es el punto del eje por el que pasan o donde convergen todos los rayos reflejados que inciden paralelamente al eje. Se encuentra en el punto medio entre el centro de curvatura y el vértice.</li>
+            </ul>
+
+            <div class="formula-box">Relación focal: $$ f = \frac{R}{2} $$</div>
+        </div>
+        <div id="p1-r">
+            <h3 style="color:#4A6A90">Elementos del Espejo Esférico</h3>
+
+            <!-- SVG 1: Elementos del espejo -->
+            <svg viewBox="0 0 480 260" class="svg-diagram">
+                <defs>
+                    <linearGradient id="mirrorGrad2" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#C8D8F0"/><stop offset="50%" stop-color="#8AAAD0"/><stop offset="100%" stop-color="#C8D8F0"/>
+                    </linearGradient>
+                    <marker id="arrowR" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2A3A5A"/></marker>
+                    <marker id="arrowL" markerWidth="8" markerHeight="6" refX="0" refY="3" orient="auto"><polygon points="8 0, 0 3, 8 6" fill="#2A3A5A"/></marker>
+                    <marker id="arrowBi" markerWidth="8" markerHeight="6" refX="0" refY="3" orient="auto"><polygon points="8 0, 0 3, 8 6" fill="#5080C0"/></marker>
+                </defs>
+
+                <!-- Eje principal -->
+                <line x1="20" y1="130" x2="460" y2="130" stroke="#8A9AB8" stroke-width="1.5" stroke-dasharray="8,4"/>
+                <text x="450" y="120" font-family="Poppins" font-size="11" fill="#8A9AB8">Eje principal</text>
+
+                <!-- Espejo cóncavo (arco grande) -->
+                <path d="M 370 40 Q 290 130 370 220" fill="none" stroke="url(#mirrorGrad2)" stroke-width="8" stroke-linecap="round"/>
+                <!-- Hatching -->
+                <path d="M 374 55 L 384 47 M 374 75 L 384 67 M 374 95 L 384 87 M 374 115 L 384 107 M 374 135 L 384 127 M 374 155 L 384 147 M 374 175 L 384 167 M 374 195 L 384 187 M 374 210 L 384 202" stroke="#A0B8D8" stroke-width="1.5"/>
+
+                <!-- V (vértice) -->
+                <circle cx="370" cy="130" r="5" fill="#2A3A5A"/>
+                <text x="378" y="120" font-family="Nunito" font-size="15" fill="#2A3A5A" font-weight="700">V</text>
+
+                <!-- F (foco) -->
+                <circle cx="260" cy="130" r="5" fill="#D05050"/>
+                <text x="254" y="118" font-family="Nunito" font-size="15" fill="#D05050" font-weight="700">F</text>
+
+                <!-- C (centro curvatura) -->
+                <circle cx="150" cy="130" r="5" fill="#5080C0"/>
+                <text x="144" y="118" font-family="Nunito" font-size="15" fill="#5080C0" font-weight="700">C</text>
+
+                <!-- R (radio) - flecha bidireccional C→V -->
+                <line x1="150" y1="165" x2="370" y2="165" stroke="#5080C0" stroke-width="1.5" marker-start="url(#arrowBi)" marker-end="url(#arrowR)"/>
+                <text x="260" y="183" text-anchor="middle" font-family="Nunito" font-size="14" fill="#5080C0" font-weight="700">R</text>
+
+                <!-- f (focal) - flecha bidireccional F→V -->
+                <line x1="260" y1="200" x2="370" y2="200" stroke="#D05050" stroke-width="1.5" marker-start="url(#arrowBi)" marker-end="url(#arrowR)"/>
+                <text x="315" y="218" text-anchor="middle" font-family="Nunito" font-size="14" fill="#D05050" font-weight="700">f</text>
+
+                <text x="240" y="248" text-anchor="middle" font-family="Poppins" font-size="11" fill="#8A9AB8" font-style="italic">Figura: Elementos de un espejo esférico (C, F, V, R, f)</text>
+            </svg>
+
+            <h3 style="color:#4A6A90">Tipos de Espejos Esféricos</h3>
+            <div class="box box-azul" style="padding:12px;">
+                <h4 style="color:#2A5A90; margin-bottom:8px;">Cóncavos (Convergentes)</h4>
+                <p style="margin-bottom:0; font-size:14px;">Superficie reflectante curvada hacia adentro. Hacen que los rayos de luz paralelos converjan en un punto focal frente al espejo. Pueden formar imágenes reales o virtuales.</p>
+            </div>
+            <div class="box box-verde" style="padding:12px;">
+                <h4 style="color:#208050; margin-bottom:8px;">Convexos (Divergentes)</h4>
+                <p style="margin-bottom:0; font-size:14px;">Superficie reflectante curvada hacia afuera. Hacen que los rayos de luz paralelos diverjan como si provinieran de un foco virtual detrás del espejo. Siempre forman imágenes virtuales y de menor tamaño.</p>
+            </div>
+        </div>
+
+        <!-- ═══ SPREAD 2: CAP 2 CÓNCAVO — PARTE 1 ═══ -->
+        <div id="p2-l">
+            <div class="chapter-header">
+                <h2>
+                    <svg width="28" height="28" viewBox="0 0 28 28"><circle cx="14" cy="14" r="12" fill="#5080C0" opacity="0.2" stroke="#5080C0" stroke-width="2"/><text x="14" y="19" text-anchor="middle" font-family="Nunito" font-size="14" fill="#2A5A90" font-weight="800">2</text></svg>
+                    Espejos Cóncavos
+                </h2>
+                <div class="chapter-line" style="background: linear-gradient(90deg, #5080C0, #8AAAD0, transparent);"></div>
+            </div>
+
+            <div class="box box-azul">
+                <p><b>Espejos Cóncavos:</b> Son aquellos espejos esféricos donde la parte reflectante se encuentra en la superficie interna de la esfera de la cual se ha tomado el espejo. Los espejos cóncavos reflejan la luz haciéndola converger en un punto focal, por lo que también se les llama <span class="pill p-azul">espejos convergentes</span>.</p>
+            </div>
+
+            <div class="box box-plateado">
+                <h4 style="color:#2A5A90">🔹 Distancia Focal</h4>
+                <p>La distancia focal $f$ se considera <b>positiva</b> para los espejos cóncavos y <b>negativa</b> para los espejos convexos.</p>
+                <p>Como $f$ puede determinarse experimentalmente observando el punto de convergencia de los rayos paralelos al eje principal, no es necesario conocer el radio $R$ para aplicar la ecuación. Obsérvese que si $d_o = \infty$, $d_i = f$, por lo que todos los rayos incidentes que pasan por el foco $F$ se reflejan paralelamente al eje principal.</p>
+            </div>
+        </div>
+        <div id="p2-r">
+            <h3 style="color:#2A5A90">✏️ Rayos Notables</h3>
+            <p style="font-size:14px;">Existen determinados rayos de luz que al incidir en un espejo esférico siempre se reflejan de igual modo, se denominan <b>rayos notables</b> o característicos. Utilizándolos podemos comprender cómo se forman las imágenes en este tipo de espejo.</p>
+            <ul style="font-size:14px;">
+                <li><span class="num-badge" style="background:#C0A030;">1</span><b>Rayo paralelo al eje principal:</b> Es un rayo que incide en el espejo paralelo al eje principal; su rayo reflejado pasa por el foco.</li>
+                <li><span class="num-badge" style="background:#5080C0;">2</span><b>Rayo focal:</b> Es un rayo que incide en el espejo pasando por el foco; se refleja paralelo al eje principal.</li>
+                <li><span class="num-badge" style="background:#D05050;">3</span><b>Rayo central:</b> Es un rayo que incide en el espejo pasando por el centro; el rayo reflejado coincide con el incidente.</li>
+                <li><span class="num-badge" style="background:#40B880;">4</span><b>Rayo incidente dirigido hacia el vértice:</b> El rayo reflejado es simétrico respecto al rayo incidente.</li>
+            </ul>
+
+            <!-- SVG Rayos Notables Cóncavo -->
+            <svg viewBox="0 0 460 220" class="svg-diagram">
+                <defs>
+                    <marker id="arrGold" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#C0A030"/></marker>
+                    <marker id="arrBlue" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#5080C0"/></marker>
+                    <marker id="arrRed" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#D05050"/></marker>
+                    <marker id="arrGreen" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#40B880"/></marker>
+                </defs>
+                <!-- Eje -->
+                <line x1="20" y1="110" x2="440" y2="110" stroke="#8A9AB8" stroke-width="1" stroke-dasharray="6,3"/>
+                <!-- Espejo -->
+                <path d="M 350 30 Q 280 110 350 190" fill="none" stroke="url(#mirrorGrad2)" stroke-width="6" stroke-linecap="round"/>
+                <path d="M 352 40 L 360 34 M 352 60 L 360 54 M 352 80 L 360 74 M 352 100 L 360 94 M 352 120 L 360 114 M 352 140 L 360 134 M 352 160 L 360 154 M 352 180 L 360 174" stroke="#A0B8D8" stroke-width="1.2"/>
+
+                <!-- F y C -->
+                <circle cx="260" cy="110" r="4" fill="#D05050"/><text x="258" y="100" font-family="Nunito" font-size="12" fill="#D05050" font-weight="700">F</text>
+                <circle cx="170" cy="110" r="4" fill="#5080C0"/><text x="168" y="100" font-family="Nunito" font-size="12" fill="#5080C0" font-weight="700">C</text>
+                <circle cx="348" cy="110" r="3" fill="#2A3A5A"/><text x="352" y="104" font-family="Nunito" font-size="10" fill="#2A3A5A">V</text>
+
+                <!-- Rayo 1: Paralelo → Foco (dorado) -->
+                <line x1="30" y1="70" x2="320" y2="70" stroke="#C0A030" stroke-width="2" marker-end="url(#arrGold)"/>
+                <line x1="320" y1="70" x2="260" y2="110" stroke="#C0A030" stroke-width="2" marker-end="url(#arrGold)"/>
+
+                <!-- Rayo 2: Focal → Paralelo (azul) -->
+                <line x1="30" y1="150" x2="320" y2="150" stroke="#5080C0" stroke-width="2" opacity="0.4"/>
+                <line x1="260" y1="110" x2="320" y2="80" stroke="#5080C0" stroke-width="2" marker-end="url(#arrBlue)" opacity="0.7"/>
+
+                <!-- Rayo 3: Central (rojo) -->
+                <line x1="30" y1="155" x2="170" y2="110" stroke="#D05050" stroke-width="2" marker-end="url(#arrRed)"/>
+                <line x1="170" y1="110" x2="30" y2="65" stroke="#D05050" stroke-width="2" marker-end="url(#arrRed)" opacity="0.5"/>
+
+                <text x="230" y="210" text-anchor="middle" font-family="Poppins" font-size="10" fill="#8A9AB8" font-style="italic">Figura: Rayos notables en un espejo esférico cóncavo</text>
+            </svg>
+        </div>
+
+        <!-- ═══ SPREAD 3: FORMACIÓN DE IMÁGENES CÓNCAVO ═══ -->
+        <div id="p3-l">
+            <h3 style="color:#2A5A90; border-bottom:2px solid #5080C0; padding-bottom:5px;">📋 Formación de Imágenes (I)</h3>
+            <p style="font-size:14px;">Consideremos un objeto frente a un espejo cóncavo. Dependiendo de su distancia respecto al centro y al foco, las imágenes cambian. Analicemos los cinco casos principales:</p>
+
+            <div class="box box-azul" style="padding:12px;">
+                <h4 style="color:#2A5A90; margin-bottom:6px;">↩ Caso 1: Objeto más allá de C</h4>
+                <p style="font-size:13px; margin-bottom:8px;">El objeto está posicionado entre el <b>centro de curvatura y el infinito</b>.</p>
+                <!-- SVG Caso 1 -->
+                <svg viewBox="0 0 400 160" class="svg-diagram" style="margin:5px 0;">
+                    <line x1="10" y1="80" x2="390" y2="80" stroke="#8A9AB8" stroke-width="1" stroke-dasharray="5,3"/>
+                    <path d="M 310 20 Q 260 80 310 140" fill="none" stroke="#8AAAD0" stroke-width="4" stroke-linecap="round"/>
+                    <circle cx="250" cy="80" r="3" fill="#D05050"/><text x="248" y="73" font-size="10" fill="#D05050" font-family="Nunito" font-weight="700">F</text>
+                    <circle cx="190" cy="80" r="3" fill="#5080C0"/><text x="188" y="73" font-size="10" fill="#5080C0" font-family="Nunito" font-weight="700">C</text>
+                    <!-- Objeto (azul, grande) -->
+                    <line x1="80" y1="80" x2="80" y2="35" stroke="#5080C0" stroke-width="3"/>
+                    <polygon points="80,35 75,45 85,45" fill="#5080C0"/>
+                    <text x="65" y="30" font-size="10" fill="#5080C0" font-family="Nunito" font-weight="700">Objeto</text>
+                    <!-- Imagen (roja, invertida, reducida) -->
+                    <line x1="225" y1="80" x2="225" y2="105" stroke="#D05050" stroke-width="3"/>
+                    <polygon points="225,105 220,95 230,95" fill="#D05050"/>
+                    <text x="210" y="118" font-size="9" fill="#D05050" font-family="Nunito">Imagen</text>
+                    <!-- Rayos -->
+                    <line x1="80" y1="35" x2="290" y2="35" stroke="#C0A030" stroke-width="1.2"/>
+                    <line x1="290" y1="35" x2="225" y2="105" stroke="#C0A030" stroke-width="1.2"/>
+                    <line x1="80" y1="35" x2="190" y2="80" stroke="#D05050" stroke-width="1.2"/>
+                    <line x1="190" y1="80" x2="225" y2="105" stroke="#D05050" stroke-width="1.2"/>
+                    <text x="360" y="75" font-size="9" fill="#8A9AB8" font-family="Nunito">∞</text>
+                </svg>
+                <p style="font-size:12px; margin-bottom:0;">
+                    <span class="num-badge" style="background:#5080C0; width:18px; height:18px; font-size:10px;">1</span> <b>Naturaleza:</b> Real. &nbsp;
+                    <span class="num-badge" style="background:#5080C0; width:18px; height:18px; font-size:10px;">2</span> <b>Orientación:</b> Invertida ($A < 0$). &nbsp;
+                    <span class="num-badge" style="background:#5080C0; width:18px; height:18px; font-size:10px;">3</span> <b>Tamaño:</b> Menor ($|A| < 1$). &nbsp;
+                    <span class="num-badge" style="background:#5080C0; width:18px; height:18px; font-size:10px;">4</span> <b>Posición:</b> Entre C y F.
+                </p>
+            </div>
+
+            <div class="box box-plateado" style="padding:12px;">
+                <h4 style="color:#2A5A90; margin-bottom:6px;">↩ Caso 2: Objeto en el centro C</h4>
+                <svg viewBox="0 0 400 140" class="svg-diagram" style="margin:5px 0;">
+                    <line x1="10" y1="70" x2="390" y2="70" stroke="#8A9AB8" stroke-width="1" stroke-dasharray="5,3"/>
+                    <path d="M 310 15 Q 265 70 310 125" fill="none" stroke="#8AAAD0" stroke-width="4" stroke-linecap="round"/>
+                    <circle cx="250" cy="70" r="3" fill="#D05050"/><text x="248" y="63" font-size="10" fill="#D05050" font-family="Nunito" font-weight="700">F</text>
+                    <circle cx="190" cy="70" r="3" fill="#5080C0"/><text x="188" y="63" font-size="10" fill="#5080C0" font-family="Nunito" font-weight="700">C</text>
+                    <!-- Objeto en C -->
+                    <line x1="190" y1="70" x2="190" y2="30" stroke="#5080C0" stroke-width="3"/>
+                    <polygon points="190,30 185,40 195,40" fill="#5080C0"/>
+                    <text x="170" y="25" font-size="9" fill="#5080C0" font-family="Nunito" font-weight="700">Objeto</text>
+                    <!-- Imagen en C, invertida, igual -->
+                    <line x1="190" y1="70" x2="190" y2="110" stroke="#D05050" stroke-width="3"/>
+                    <polygon points="190,110 185,100 195,100" fill="#D05050"/>
+                    <text x="170" y="125" font-size="9" fill="#D05050" font-family="Nunito">Imagen</text>
+                </svg>
+                <p style="font-size:12px; margin-bottom:0;"><b>Naturaleza:</b> Real | <b>Orientación:</b> Invertida | <b>Tamaño:</b> Igual ($|A| = 1$). La imagen se forma exactamente debajo del objeto en el mismo centro de curvatura.</p>
+            </div>
+        </div>
+        <div id="p3-r">
+            <div class="box box-azul" style="padding:12px;">
+                <h4 style="color:#2A5A90; margin-bottom:6px;">↩ Caso 3: Objeto entre C y F</h4>
+                <svg viewBox="0 0 400 160" class="svg-diagram" style="margin:5px 0;">
+                    <line x1="10" y1="80" x2="390" y2="80" stroke="#8A9AB8" stroke-width="1" stroke-dasharray="5,3"/>
+                    <path d="M 310 20 Q 260 80 310 140" fill="none" stroke="#8AAAD0" stroke-width="4" stroke-linecap="round"/>
+                    <circle cx="250" cy="80" r="3" fill="#D05050"/><text x="248" y="73" font-size="10" fill="#D05050" font-family="Nunito" font-weight="700">F</text>
+                    <circle cx="190" cy="80" r="3" fill="#5080C0"/><text x="188" y="73" font-size="10" fill="#5080C0" font-family="Nunito" font-weight="700">C</text>
+                    <!-- Objeto entre C y F -->
+                    <line x1="220" y1="80" x2="220" y2="50" stroke="#5080C0" stroke-width="3"/>
+                    <polygon points="220,50 215,60 225,60" fill="#5080C0"/>
+                    <text x="205" y="44" font-size="9" fill="#5080C0" font-family="Nunito" font-weight="700">Objeto</text>
+                    <!-- Imagen real, invertida, ampliada -->
+                    <line x1="100" y1="80" x2="100" y2="130" stroke="#D05050" stroke-width="3"/>
+                    <polygon points="100,130 95,120 105,120" fill="#D05050"/>
+                    <text x="78" y="142" font-size="9" fill="#D05050" font-family="Nunito">Imagen</text>
+                </svg>
+                <p style="font-size:12px; margin-bottom:0;"><b>Naturaleza:</b> Real | <b>Orientación:</b> Invertida | <b>Tamaño:</b> Mayor ($|A| > 1$). Se forma a la izquierda del centro C, más grande y retrocede hacia el infinito.</p>
+            </div>
+
+            <div class="box box-rojo" style="padding:12px;">
+                <h4 style="color:#A03030; margin-bottom:6px;">↩ Caso 4: Objeto en el foco F</h4>
+                <p style="font-size:13px; margin-bottom:0;">Cuando $d_o = f$, los rayos reflejados son <b>paralelos</b>. <b>No se forma imagen</b> (se dice que se forma en el infinito). Los rayos nunca convergen ni divergen desde un punto.</p>
+                <div class="formula-box" style="border-color:#D05050; font-size:14px;">$d_o = f \implies d_i = \infty$</div>
+            </div>
+
+            <div class="box box-lavanda" style="padding:12px;">
+                <h4 style="color:#6030A0; margin-bottom:6px;">↩ Caso 5: Objeto entre F y V</h4>
+                <svg viewBox="0 0 400 150" class="svg-diagram" style="margin:5px 0;">
+                    <line x1="10" y1="75" x2="390" y2="75" stroke="#8A9AB8" stroke-width="1" stroke-dasharray="5,3"/>
+                    <path d="M 250 15 Q 205 75 250 135" fill="none" stroke="#8AAAD0" stroke-width="4" stroke-linecap="round"/>
+                    <circle cx="200" cy="75" r="3" fill="#D05050"/><text x="198" y="68" font-size="10" fill="#D05050" font-family="Nunito" font-weight="700">F</text>
+                    <circle cx="150" cy="75" r="3" fill="#5080C0"/><text x="148" y="68" font-size="10" fill="#5080C0" font-family="Nunito" font-weight="700">C</text>
+                    <!-- Objeto entre F y V -->
+                    <line x1="230" y1="75" x2="230" y2="55" stroke="#5080C0" stroke-width="3"/>
+                    <polygon points="230,55 225,65 235,65" fill="#5080C0"/>
+                    <text x="218" y="50" font-size="9" fill="#5080C0" font-family="Nunito" font-weight="700">Obj</text>
+                    <!-- Imagen virtual (detrás del espejo), derecha, ampliada -->
+                    <line x1="340" y1="75" x2="340" y2="30" stroke="#9060D0" stroke-width="2.5" stroke-dasharray="5,3"/>
+                    <polygon points="340,30 335,40 345,40" fill="#9060D0" opacity="0.7"/>
+                    <text x="320" y="24" font-size="9" fill="#9060D0" font-family="Nunito">Imagen virtual</text>
+                </svg>
+                <p style="font-size:12px; margin-bottom:0;"><b>Naturaleza:</b> <span class="pill p-lava">Virtual</span> | <b>Orientación:</b> Derecha | <b>Tamaño:</b> Ampliada ($|A| > 1$). Se forma detrás del espejo.</p>
+            </div>
+        </div>
+
+        <!-- ═══ SPREAD 4: SIMULADOR CÓNCAVO + NATURALEZA IMAGEN ═══ -->
+        <div id="p4-l">
+            <h3 style="color:#2A5A90; border-bottom:2px solid #5080C0; padding-bottom:5px;">⊕ Naturaleza de la Imagen</h3>
+            <div class="box box-rojo" style="padding:12px;">
+                <p style="font-size:14px;">La posición de la imagen es el punto donde se interceptan los rayos reflejados (<span class="pill p-rojo">imagen real</span>) o sus prolongaciones (<span class="pill p-lava">imagen virtual</span>).</p>
+                <p style="font-size:14px;">Cuando la imagen es real ($d_i > 0$) se encuentra dentro del campo del espejo (frente a él). Si es virtual ($d_i < 0$), se encuentra fuera del campo (detrás del espejo).</p>
+            </div>
+
+            <h3 style="color:#2A5A90">Simulador: Espejo Cóncavo</h3>
+            <div class="canvas-container">
+                <div class="sim-badge">Simulador 1</div>
+                <canvas class="sim-canvas" data-sim="constructor-concavo" height="280"></canvas>
+                <div class="sim-controls">
+                    <span class="sim-label">Posición Objeto ($d_o$):</span>
+                    <input type="range" id="do-concavo" min="5" max="80" value="50">
+                    <span class="sim-label" id="val-do-concavo">50</span>
+                </div>
+            </div>
+        </div>
+        <div id="p4-r">
+            <h3 style="color:#2A5A90">Análisis Gráfico: Cóncavo</h3>
+            <p style="font-size:14px;">En la gráfica inferior observamos la relación entre la distancia del objeto ($d_o$) y la distancia de la imagen ($d_i$). Notamos una asíntota vertical en $d_o = f$.</p>
+            <div class="canvas-container">
+                <div class="sim-badge">Gráfica 1 HD</div>
+                <canvas class="hd-graph" data-graph="di-vs-do-concavo" height="250"></canvas>
+                <div class="sim-controls">
+                    <span class="sim-label">Foco ($f$):</span>
+                    <input type="range" id="f-graph1" min="10" max="40" value="20">
+                    <span class="sim-label" id="val-f-graph1">20</span>
+                </div>
+            </div>
+
+            <div class="canvas-container">
+                <div class="sim-badge">Simulador 5</div>
+                <canvas class="sim-canvas" data-sim="casos-animados" height="200"></canvas>
+                <div class="sim-controls">
+                    <button class="tool-btn" id="btn-anim-play" onclick="if(window.sims['casos-animados'])window.sims['casos-animados'].togglePlay()">⏯ Pausar / Reproducir</button>
+                    <span class="sim-label" id="caso-label" style="flex:1; text-align:right;">Real, Reducida</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══ SPREAD 5: CAP 3 CONVEXO ═══ -->
+        <div id="p5-l">
+            <div class="chapter-header">
+                <h2>
+                    <svg width="28" height="28" viewBox="0 0 28 28"><circle cx="14" cy="14" r="12" fill="#40B880" opacity="0.2" stroke="#40B880" stroke-width="2"/><text x="14" y="19" text-anchor="middle" font-family="Nunito" font-size="14" fill="#208050" font-weight="800">3</text></svg>
+                    Espejos Convexos
+                </h2>
+                <div class="chapter-line" style="background: linear-gradient(90deg, #40B880, #A0E8C8, transparent);"></div>
+            </div>
+
+            <div class="box box-verde">
+                <p><b>Espejos Convexos:</b> Son aquellos espejos esféricos donde la parte reflectante se encuentra en la superficie <em>externa</em> de la esfera. También se les llama <span class="pill p-verd">espejos divergentes</span>.</p>
+            </div>
+            <p>Los espejos convexos <b>solamente producen imágenes virtuales</b>; además, estas imágenes siempre son de menor tamaño que el objeto y derechas.</p>
+
+            <!-- SVG Convexo con objeto e imagen -->
+            <svg viewBox="0 0 420 180" class="svg-diagram">
+                <line x1="10" y1="90" x2="410" y2="90" stroke="#8A9AB8" stroke-width="1" stroke-dasharray="5,3"/>
+                <!-- Espejo convexo -->
+                <path d="M 150 20 Q 200 90 150 160" fill="none" stroke="url(#mirrorGrad2)" stroke-width="5" stroke-linecap="round"/>
+                <path d="M 148 30 L 140 23 M 148 50 L 140 43 M 148 70 L 140 63 M 148 90 L 140 83 M 148 110 L 140 103 M 148 130 L 140 123 M 148 150 L 140 143" stroke="#A0B8D8" stroke-width="1.2"/>
+                <!-- F' y C' (detrás) -->
+                <circle cx="230" cy="90" r="3" fill="#D05050" opacity="0.6"/><text x="225" y="83" font-size="10" fill="#D05050" font-family="Nunito" font-weight="700" opacity="0.7">F'</text>
+                <circle cx="310" cy="90" r="3" fill="#5080C0" opacity="0.6"/><text x="305" y="83" font-size="10" fill="#5080C0" font-family="Nunito" font-weight="700" opacity="0.7">C'</text>
+                <circle cx="152" cy="90" r="3" fill="#2A3A5A"/><text x="147" y="83" font-size="10" fill="#2A3A5A" font-family="Nunito">V</text>
+                <!-- Objeto -->
+                <line x1="60" y1="90" x2="60" y2="45" stroke="#5080C0" stroke-width="3"/>
+                <polygon points="60,45 55,55 65,55" fill="#5080C0"/>
+                <text x="42" y="40" font-size="10" fill="#5080C0" font-family="Nunito" font-weight="700">Objeto</text>
+                <!-- Imagen virtual (detrás, pequeña, derecha) -->
+                <line x1="200" y1="90" x2="200" y2="68" stroke="#40B880" stroke-width="2.5" stroke-dasharray="4,3"/>
+                <polygon points="200,68 196,76 204,76" fill="#40B880" opacity="0.7"/>
+                <text x="208" y="65" font-size="9" fill="#40B880" font-family="Nunito">Imagen</text>
+                <text x="210" y="170" text-anchor="middle" font-family="Poppins" font-size="10" fill="#8A9AB8" font-style="italic">La imagen siempre es virtual, derecha y reducida</text>
+            </svg>
+
+            <div class="box box-plateado" style="padding:12px;">
+                <h4 style="color:#208050">🔹 Foco Virtual</h4>
+                <p style="font-size:14px; margin-bottom:0;">Las prolongaciones de los rayos reflejados convergen <b>detrás del espejo</b>. Por este motivo, la distancia focal $f$ se considera <b>negativa</b>.</p>
+            </div>
+        </div>
+        <div id="p5-r">
+            <h3 style="color:#208050">✏️ Rayos Notables (Convexo)</h3>
+            <p style="font-size:14px;">Al igual que en los cóncavos, existen rayos notables para espejos convexos que permiten hallar las imágenes trazando sus prolongaciones detrás del espejo.</p>
+            <ul style="font-size:14px;">
+                <li><span class="num-badge" style="background:#C0A030;">1</span><b>Rayo paralelo al eje principal:</b> Es un rayo que incide en el espejo paralelo al eje principal; la <b>prolongación</b> del rayo reflejado pasa por el foco.</li>
+                <li><span class="num-badge" style="background:#5080C0;">2</span><b>Rayo focal:</b> Es un rayo que incide en el espejo dirigiéndose hacia el foco; se refleja paralelo al eje principal.</li>
+                <li><span class="num-badge" style="background:#D05050;">3</span><b>Rayo central:</b> Es un rayo que incide en el espejo dirigiéndose hacia el centro; el rayo reflejado coincide con el incidente.</li>
+                <li><span class="num-badge" style="background:#40B880;">4</span><b>Rayo incidente dirigido hacia el vértice:</b> El rayo reflejado es simétrico respecto al rayo incidente.</li>
+            </ul>
+
+            <!-- SVG Rayos Notables Convexo -->
+            <svg viewBox="0 0 460 200" class="svg-diagram">
+                <line x1="20" y1="100" x2="440" y2="100" stroke="#8A9AB8" stroke-width="1" stroke-dasharray="6,3"/>
+                <path d="M 160 20 Q 220 100 160 180" fill="none" stroke="url(#mirrorGrad2)" stroke-width="5" stroke-linecap="round"/>
+                <path d="M 158 30 L 150 23 M 158 50 L 150 43 M 158 70 L 150 63 M 158 90 L 150 83 M 158 110 L 150 103 M 158 130 L 150 123 M 158 150 L 150 143 M 158 170 L 150 163" stroke="#A0B8D8" stroke-width="1.2"/>
+                <!-- F' y C' virtuales -->
+                <circle cx="250" cy="100" r="3" fill="#D05050" opacity="0.6"/><text x="248" y="93" font-size="10" fill="#D05050" font-family="Nunito" font-weight="700" opacity="0.7">F'</text>
+                <circle cx="340" cy="100" r="3" fill="#5080C0" opacity="0.6"/><text x="338" y="93" font-size="10" fill="#5080C0" font-family="Nunito" font-weight="700" opacity="0.7">C'</text>
+
+                <!-- Rayo 1: Paralelo → prolongación por F' (dorado) -->
+                <line x1="30" y1="60" x2="175" y2="60" stroke="#C0A030" stroke-width="2"/>
+                <line x1="175" y1="60" x2="30" y2="30" stroke="#C0A030" stroke-width="2"/>
+                <line x1="175" y1="60" x2="250" y2="100" stroke="#D08050" stroke-width="1.5" stroke-dasharray="5,3" opacity="0.6"/>
+
+                <!-- Rayo 2: Hacia F' → paralelo (azul) -->
+                <line x1="30" y1="140" x2="170" y2="120" stroke="#5080C0" stroke-width="2"/>
+                <line x1="170" y1="120" x2="30" y2="120" stroke="#5080C0" stroke-width="2"/>
+                <line x1="170" y1="120" x2="250" y2="100" stroke="#D08050" stroke-width="1.5" stroke-dasharray="5,3" opacity="0.6"/>
+
+                <!-- Rayo 3: Hacia C → regresa (rojo) -->
+                <line x1="30" y1="75" x2="170" y2="90" stroke="#D05050" stroke-width="2"/>
+                <line x1="170" y1="90" x2="30" y2="105" stroke="#D05050" stroke-width="2"/>
+                <line x1="170" y1="90" x2="340" y2="100" stroke="#D08050" stroke-width="1.5" stroke-dasharray="5,3" opacity="0.6"/>
+
+                <text x="230" y="195" text-anchor="middle" font-family="Poppins" font-size="10" fill="#8A9AB8" font-style="italic">Figura: Rayos notables en un espejo esférico convexo</text>
+            </svg>
+        </div>
+
+        <!-- ═══ SPREAD 6: SIMULADOR CONVEXO ═══ -->
+        <div id="p6-l">
+            <h3 style="color:#208050; border-bottom:2px solid #40B880; padding-bottom:5px;">⊕ Simulador: Espejo Convexo</h3>
+            <p style="font-size:14px;">Comprueba experimentalmente cómo un espejo convexo siempre formará una imagen <span class="pill p-lava">virtual</span>, derecha y de menor tamaño sin importar dónde se coloque el objeto.</p>
+            <div class="box box-verde" style="padding:10px;">
+                <p style="font-size:13px; margin-bottom:4px;"><b>🔬 Intenta esto:</b></p>
+                <ol style="font-size:13px; margin-bottom:0;">
+                    <li>Aleja el objeto al máximo y nota el tamaño de su imagen.</li>
+                    <li>Acerca el objeto rápidamente hacia el espejo y mira cómo crece, aunque nunca superará el tamaño original.</li>
+                </ol>
+            </div>
+
+            <div class="canvas-container">
+                <div class="sim-badge">Simulador 2</div>
+                <canvas class="sim-canvas" data-sim="constructor-convexo" height="280"></canvas>
+                <div class="sim-controls">
+                    <span class="sim-label">Posición Objeto ($d_o$):</span>
+                    <input type="range" id="do-convexo" min="5" max="80" value="35">
+                    <span class="sim-label" id="val-do-convexo">35</span>
+                </div>
+            </div>
+        </div>
+        <div id="p6-r">
+            <h3 style="color:#208050">Gráficas HD: Convexo</h3>
+            <div class="canvas-container">
+                <div class="sim-badge">Gráfica 2 HD</div>
+                <canvas class="hd-graph" data-graph="di-vs-do-convexo" height="220"></canvas>
+            </div>
+
+            <h4 style="color:#208050">Magnificación vs Distancia Objeto</h4>
+            <p style="font-size:13px;">La magnificación $m$ nos indica qué tan grande es la imagen respecto al objeto. En el convexo siempre $0 < m < 1$.</p>
+            <div class="canvas-container">
+                <div class="sim-badge">Gráfica 3 HD</div>
+                <canvas class="hd-graph" data-graph="m-vs-do" height="200"></canvas>
+                <div class="sim-controls">
+                    <label style="font-size:12px; font-family:Nunito; font-weight:600;"><input type="radio" name="g3-tipo" value="concavo" onchange="if(window.graphs['m-vs-do'])window.graphs['m-vs-do'].setTipo(this.value)" checked> Cóncavo</label>
+                    <label style="font-size:12px; font-family:Nunito; font-weight:600;"><input type="radio" name="g3-tipo" value="convexo" onchange="if(window.graphs['m-vs-do'])window.graphs['m-vs-do'].setTipo(this.value)"> Convexo</label>
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══ SPREAD 7: CAP 4 ECUACIÓN DE GAUSS ═══ -->
+        <div id="p7-l">
+            <div class="chapter-header">
+                <h2>
+                    <svg width="28" height="28" viewBox="0 0 28 28"><circle cx="14" cy="14" r="12" fill="#C0A030" opacity="0.2" stroke="#C0A030" stroke-width="2"/><text x="14" y="19" text-anchor="middle" font-family="Nunito" font-size="14" fill="#907020" font-weight="800">4</text></svg>
+                    Ecuación de Gauss
+                </h2>
+                <div class="chapter-line" style="background: linear-gradient(90deg, #C0A030, #F5E8C0, transparent);"></div>
+            </div>
+
+            <div class="box box-dorado">
+                <p>La posición de la imagen puede calcularse analíticamente mediante la ecuación fundamental de los espejos esféricos, conocida como <span class="pill p-dora">Ecuación de Gauss</span>:</p>
+                <div class="formula-box" style="border-color:#C0A030;">$$ \frac{1}{f} = \frac{1}{d_o} + \frac{1}{d_i} $$</div>
+                <p>La magnificación lateral $m$ se define como la razón entre la altura de la imagen y la altura del objeto:</p>
+                <div class="formula-box" style="border-color:#C0A030;">$$ m = -\frac{d_i}{d_o} = \frac{h_i}{h_o} $$</div>
+            </div>
+
+            <h4 style="color:#907020">Convención de Signos</h4>
+            <table style="font-size:13px;">
+                <tr><th style="background:#C0A030;">Variable</th><th style="background:#C0A030;">Positivo (+)</th><th style="background:#C0A030;">Negativo (−)</th></tr>
+                <tr><td>$d_o$</td><td>Objeto frente al espejo (real)</td><td>Objeto detrás (virtual)</td></tr>
+                <tr><td>$d_i$</td><td>Imagen real (frente)</td><td>Imagen virtual (detrás)</td></tr>
+                <tr><td>$f$</td><td>Espejo cóncavo</td><td>Espejo convexo</td></tr>
+                <tr><td>$m$</td><td>Imagen derecha</td><td>Imagen invertida</td></tr>
+            </table>
+        </div>
+        <div id="p7-r">
+            <h3 style="color:#907020">Simulador: Ecuación de Gauss</h3>
+            <div class="canvas-container">
+                <div class="sim-badge">Simulador 3</div>
+                <canvas class="sim-canvas" data-sim="ecuacion-gauss" height="250"></canvas>
+                <div class="sim-controls" style="flex-direction:column; align-items:stretch;">
+                    <div style="display:flex; gap:10px; align-items:center;">
+                        <span class="sim-label" style="width:35px">$d_o$:</span>
+                        <input type="range" id="sim3-do" min="5" max="100" value="40">
+                        <span class="sim-label" id="val-sim3-do" style="width:30px">40</span>
+                    </div>
+                    <div style="display:flex; gap:10px; align-items:center;">
+                        <span class="sim-label" style="width:35px">$f$:</span>
+                        <input type="range" id="sim3-f" min="-50" max="50" value="20">
+                        <span class="sim-label" id="val-sim3-f" style="width:30px">20</span>
+                    </div>
+                </div>
+            </div>
+            <div class="box box-dorado" id="sim3-results" style="padding:12px;">
+                <p><b>Resultados calculados:</b></p>
+                <p>$d_i = \text{calculando...}$</p>
+                <p>$m = \text{calculando...}$</p>
+            </div>
+
+            <div class="box box-melocoton" style="padding:12px;">
+                <h4 style="color:#905030; margin-bottom:6px;">📝 Ejemplo Resuelto</h4>
+                <p style="font-size:13px;">Un objeto se coloca a 30 cm de un espejo cóncavo con distancia focal de 20 cm. ¿Dónde se forma la imagen?</p>
+                <div class="formula-box" style="border-color:#D08050; font-size:13px;">
+                    $\frac{1}{20} = \frac{1}{30} + \frac{1}{d_i}$<br>
+                    $\frac{1}{d_i} = \frac{1}{20} - \frac{1}{30} = \frac{1}{60}$<br>
+                    $d_i = 60 \text{ cm}$ · $m = -\frac{60}{30} = -2$
+                </div>
+                <p style="font-size:12px; margin-bottom:0;"><span class="pill p-rojo">Imagen real</span>, invertida, ampliada ×2, a 60 cm del espejo.</p>
+            </div>
+        </div>
+
+        <!-- ═══ SPREAD 8: CAP 5 TABLAS ═══ -->
+        <div id="p8-l">
+            <div class="chapter-header">
+                <h2>
+                    <svg width="28" height="28" viewBox="0 0 28 28"><circle cx="14" cy="14" r="12" fill="#9060D0" opacity="0.2" stroke="#9060D0" stroke-width="2"/><text x="14" y="19" text-anchor="middle" font-family="Nunito" font-size="14" fill="#6030A0" font-weight="800">5</text></svg>
+                    Tabla de Imágenes
+                </h2>
+                <div class="chapter-line" style="background: linear-gradient(90deg, #9060D0, #E0D0F5, transparent);"></div>
+            </div>
+
+            <div class="box box-lavanda" style="padding:12px;">
+                <h4 style="color:#6030A0; margin-bottom:8px;">Espejo Cóncavo ($f > 0$)</h4>
+                <table>
+                    <tr><th>Posición Objeto</th><th>Tipo</th><th>Orientación</th><th>Tamaño</th></tr>
+                    <tr><td>$d_o > 2f$</td><td><span class="pill p-rojo">Real</span></td><td>Invertida</td><td>Reducida</td></tr>
+                    <tr><td>$d_o = 2f$</td><td><span class="pill p-rojo">Real</span></td><td>Invertida</td><td>Igual</td></tr>
+                    <tr><td>$f < d_o < 2f$</td><td><span class="pill p-rojo">Real</span></td><td>Invertida</td><td>Ampliada</td></tr>
+                    <tr><td>$d_o = f$</td><td colspan="3" style="text-align:center; color:#D05050; font-weight:bold;">No se forma imagen (∞)</td></tr>
+                    <tr><td>$d_o < f$</td><td><span class="pill p-lava">Virtual</span></td><td>Derecha</td><td>Ampliada</td></tr>
+                </table>
+            </div>
+
+            <div class="box box-verde" style="padding:12px;">
+                <h4 style="color:#208050; margin-bottom:8px;">Espejo Convexo ($f < 0$)</h4>
+                <table>
+                    <tr><th style="background:#40B880;">Posición Objeto</th><th style="background:#40B880;">Tipo</th><th style="background:#40B880;">Orientación</th><th style="background:#40B880;">Tamaño</th></tr>
+                    <tr><td>Cualquier posición</td><td><span class="pill p-lava">Virtual</span></td><td>Derecha</td><td>Reducida</td></tr>
+                </table>
+            </div>
+        </div>
+        <div id="p8-r">
+            <h3 style="color:#6030A0">Gráficas Comparativas HD</h3>
+
+            <div class="canvas-container">
+                <div class="sim-badge">Gráfica 4 HD</div>
+                <canvas class="hd-graph" data-graph="conjugados" height="220"></canvas>
+            </div>
+
+            <h4 style="color:#6030A0">Heatmap 2D: Superficie de Gauss</h4>
+            <p style="font-size:13px;">Representación de $d_i$ en función de $d_o$ y $f$. Color azul = Real, Rojo = Virtual.</p>
+            <div class="canvas-container">
+                <div class="sim-badge">Gráfica 6 HD</div>
+                <canvas class="hd-graph" data-graph="heatmap-gauss" height="180"></canvas>
+            </div>
+        </div>
+
+        <!-- ═══ SPREAD 9: CAP 6 APLICACIONES ═══ -->
+        <div id="p9-l">
+            <div class="chapter-header">
+                <h2>
+                    <svg width="28" height="28" viewBox="0 0 28 28"><circle cx="14" cy="14" r="12" fill="#40A8C8" opacity="0.2" stroke="#40A8C8" stroke-width="2"/><text x="14" y="19" text-anchor="middle" font-family="Nunito" font-size="14" fill="#207090" font-weight="800">6</text></svg>
+                    Aplicaciones Reales
+                </h2>
+                <div class="chapter-line" style="background: linear-gradient(90deg, #40A8C8, #C0E8F5, transparent);"></div>
+            </div>
+
+            <div class="box box-cian">
+                <ul style="font-size:14px;">
+                    <li><span class="pill p-cian">Telescopios reflectores</span>: Utilizan un espejo cóncavo parabólico gigante para recolectar luz de estrellas distantes y concentrarla en el foco.</li>
+                    <li><span class="pill p-cian">Faros y linternas</span>: Se coloca la bombilla exactamente en el foco F de un espejo cóncavo, haciendo que los rayos reflejados salgan paralelos, creando un haz potente.</li>
+                    <li><span class="pill p-cian">Espejos dentales y de maquillaje</span>: Son espejos cóncavos. Al colocarnos muy cerca ($d_o < f$), se obtiene una imagen virtual, derecha y muy ampliada.</li>
+                    <li><span class="pill p-cian">Retrovisores y seguridad</span>: Son espejos convexos. Al reducir las imágenes, logran captar un campo visual mucho más amplio, ideal para esquinas de calles o tiendas.</li>
+                    <li><span class="pill p-cian">Hornos solares</span>: Concentran la energía térmica del sol usando reflectores cóncavos gigantes.</li>
+                </ul>
+            </div>
+
+            <!-- SVG comparativa aplicaciones -->
+            <svg viewBox="0 0 440 150" class="svg-diagram">
+                <text x="110" y="18" text-anchor="middle" font-family="Nunito" font-size="12" fill="#2A5A90" font-weight="700">CÓNCAVO</text>
+                <text x="330" y="18" text-anchor="middle" font-family="Nunito" font-size="12" fill="#208050" font-weight="700">CONVEXO</text>
+                <line x1="220" y1="5" x2="220" y2="145" stroke="#C8D8F0" stroke-width="1.5" stroke-dasharray="4,3"/>
+                <!-- Cóncavo mini -->
+                <path d="M 170 35 Q 130 80 170 125" fill="none" stroke="#5080C0" stroke-width="4" stroke-linecap="round"/>
+                <circle cx="120" cy="80" r="3" fill="#D05050"/><text x="118" y="73" font-size="9" fill="#D05050" font-family="Nunito" font-weight="700">F</text>
+                <line x1="30" y1="55" x2="155" y2="55" stroke="#C0A030" stroke-width="1.5"/>
+                <line x1="155" y1="55" x2="120" y2="80" stroke="#C0A030" stroke-width="1.5"/>
+                <line x1="30" y1="80" x2="165" y2="80" stroke="#C0A030" stroke-width="1.5"/>
+                <line x1="30" y1="105" x2="155" y2="105" stroke="#C0A030" stroke-width="1.5"/>
+                <line x1="155" y1="105" x2="120" y2="80" stroke="#C0A030" stroke-width="1.5"/>
+                <text x="85" y="140" font-family="Poppins" font-size="9" fill="#5080C0">Convergente · f > 0</text>
+                <!-- Convexo mini -->
+                <path d="M 290 35 Q 330 80 290 125" fill="none" stroke="#40B880" stroke-width="4" stroke-linecap="round"/>
+                <circle cx="340" cy="80" r="3" fill="#D05050" opacity="0.5"/><text x="338" y="73" font-size="9" fill="#D05050" font-family="Nunito" font-weight="700" opacity="0.6">F'</text>
+                <line x1="240" y1="55" x2="305" y2="55" stroke="#8AAAD0" stroke-width="1.5"/>
+                <line x1="305" y1="55" x2="240" y2="35" stroke="#8AAAD0" stroke-width="1.5"/>
+                <line x1="305" y1="55" x2="340" y2="80" stroke="#D08050" stroke-width="1" stroke-dasharray="4,3" opacity="0.5"/>
+                <line x1="240" y1="80" x2="290" y2="80" stroke="#8AAAD0" stroke-width="1.5"/>
+                <line x1="240" y1="105" x2="305" y2="105" stroke="#8AAAD0" stroke-width="1.5"/>
+                <line x1="305" y1="105" x2="240" y2="125" stroke="#8AAAD0" stroke-width="1.5"/>
+                <line x1="305" y1="105" x2="340" y2="80" stroke="#D08050" stroke-width="1" stroke-dasharray="4,3" opacity="0.5"/>
+                <text x="305" y="140" font-family="Poppins" font-size="9" fill="#40B880">Divergente · f &lt; 0</text>
+            </svg>
+        </div>
+        <div id="p9-r">
+            <h2 style="color:#2A3A6A; text-align:center; margin-top:30px;">Conclusión</h2>
+            <div class="box box-plateado" style="text-align:center; padding:20px;">
+                <p style="font-size:15px;">La óptica geométrica nos demuestra que superficies simples como porciones de esfera pueden manipular la luz de formas extraordinarias y precisas, rigiéndose por ecuaciones matemáticas elegantes como la <span class="pill p-dora">Ecuación de Gauss</span>.</p>
+                <p style="font-size:15px;">Los espejos <span class="pill p-azul">cóncavos</span> y <span class="pill p-verd">convexos</span> tienen aplicaciones que van desde la astronomía hasta la vida cotidiana, demostrando que la física está presente en todo lo que nos rodea.</p>
+
+                <!-- SVG animación final -->
+                <svg viewBox="0 0 300 120" style="width:80%; margin:15px auto; display:block;">
+                    <defs>
+                        <radialGradient id="starGlow" cx="50%" cy="50%" r="50%">
+                            <stop offset="0%" stop-color="#FFD700"/><stop offset="100%" stop-color="#FFD700" stop-opacity="0"/>
+                        </radialGradient>
+                    </defs>
+                    <circle cx="150" cy="60" r="30" fill="url(#starGlow)" opacity="0.5">
+                        <animate attributeName="r" values="25;35;25" dur="3s" repeatCount="indefinite"/>
+                        <animate attributeName="opacity" values="0.3;0.7;0.3" dur="3s" repeatCount="indefinite"/>
+                    </circle>
+                    <text x="150" y="65" text-anchor="middle" font-size="40">🌟</text>
+                    <text x="150" y="105" text-anchor="middle" font-family="Poppins" font-size="14" fill="#4A6A90" font-weight="700">¡Fin del Cuaderno!</text>
+                </svg>
+            </div>
+
+            <div class="box box-cian" style="padding:12px; text-align:center; margin-top:15px;">
+                <p style="font-size:14px; margin-bottom:5px;"><b>Resumen de fórmulas clave:</b></p>
+                <div class="formula-box" style="border-color:#40A8C8;">
+                    $f = \frac{R}{2}$ &nbsp;&nbsp;·&nbsp;&nbsp; $\frac{1}{f} = \frac{1}{d_o} + \frac{1}{d_i}$ &nbsp;&nbsp;·&nbsp;&nbsp; $m = -\frac{d_i}{d_o}$
+                </div>
+            </div>
+
+            <div class="canvas-container" style="border:none; box-shadow:none; background:transparent;">
+                <canvas class="sim-canvas" data-sim="congratulations" height="120"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <!-- ═══ JAVASCRIPT ═══ -->
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <script>
+        // ══════════════════════════════════════════════
+        // 0. SPIRAL SVG GENERATION
+        // ══════════════════════════════════════════════
+        (function() {
+            const sc = document.getElementById('spirals');
+            for (let i = 0; i < 30; i++) {
+                const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                svg.setAttribute('viewBox', '0 0 40 20');
+                svg.setAttribute('class', 'spiral-ring-svg');
+                svg.innerHTML = `
+                    <defs>
+                        <linearGradient id="spGrad${i}" x1="0" y1="0" x2="1" y2="0">
+                            <stop offset="0%" stop-color="#8A9AB8"/>
+                            <stop offset="30%" stop-color="#C8D8F0"/>
+                            <stop offset="50%" stop-color="#F0F4FF"/>
+                            <stop offset="70%" stop-color="#C8D8F0"/>
+                            <stop offset="100%" stop-color="#8A9AB8"/>
+                        </linearGradient>
+                    </defs>
+                    <ellipse cx="20" cy="10" rx="17" ry="8" fill="url(#spGrad${i})" stroke="#8A9AB8" stroke-width="1.5"/>
+                    <ellipse cx="20" cy="8" rx="12" ry="4" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="0.8"/>
+                `;
+                sc.appendChild(svg);
+            }
+        })();
+
+        // ══════════════════════════════════════════════
+        // 1. NAVIGATION LOGIC — 3D FLIP (ANTI-BUG FIX)
+        // ══════════════════════════════════════════════
+        const maxSpreads = 9;
+        let currentSpread = 0;
+        let isAnimating = false;
+
+        function getHtml(spread, side) {
+            const tmpl = document.getElementById(`p${spread}-${side === 'left' ? 'l' : 'r'}`);
+            return tmpl ? tmpl.innerHTML : '';
+        }
+
+        function triggerMathJax() {
+            if (window.MathJax && window.MathJax.typesetPromise) {
+                MathJax.typesetPromise().catch(() => {});
+            }
+        }
+
+        function updateProgress() {
+            const pct = (currentSpread / maxSpreads) * 100;
+            document.getElementById('progress-bar').style.width = pct + '%';
+        }
+
+        function initSpread() {
+            document.getElementById('content-left').innerHTML = getHtml(currentSpread, 'left');
+            document.getElementById('content-right').innerHTML = getHtml(currentSpread, 'right');
+            document.getElementById('num-left').innerText = currentSpread * 2;
+            document.getElementById('num-right').innerText = currentSpread * 2 + 1;
+            document.querySelector('.btn-prev').style.display = currentSpread === 0 ? 'none' : 'block';
+            document.querySelector('.btn-next').style.display = currentSpread >= maxSpreads ? 'none' : 'block';
+            triggerMathJax();
+            updateProgress();
+            setTimeout(() => initPageSimulations(), 100);
+        }
+
+        function flipNext() {
+            if (isAnimating || currentSpread >= maxSpreads) return;
+            isAnimating = true;
+
+            const wrapper = document.querySelector('.notebook-wrapper');
+            const flipper = document.createElement('div');
+            flipper.className = 'page right flipping-page';
+            flipper.innerHTML = `
+                <div class="front"><div class="page-content">${document.getElementById('content-right').innerHTML}</div></div>
+                <div class="back"><div class="page-content">${getHtml(currentSpread + 1, 'left')}</div></div>
+            `;
+            wrapper.appendChild(flipper);
+
+            document.getElementById('content-right').innerHTML = getHtml(currentSpread + 1, 'right');
+            document.getElementById('num-right').innerText = (currentSpread + 1) * 2 + 1;
+
+            void flipper.offsetWidth;
+            flipper.classList.add('flipping');
+
+            flipper.addEventListener('transitionend', () => {
+                flipper.classList.remove('flipping');
+                flipper.classList.add('reset');
+
+                document.getElementById('content-left').innerHTML = getHtml(currentSpread + 1, 'left');
+                document.getElementById('num-left').innerText = (currentSpread + 1) * 2;
+
+                requestAnimationFrame(() => {
+                    requestAnimationFrame(() => {
+                        flipper.classList.remove('reset');
+                        flipper.remove();
+                        currentSpread++;
+                        isAnimating = false;
+                        triggerMathJax();
+                        updateProgress();
+                        updateNav();
+                        setTimeout(() => initPageSimulations(), 50);
+                    });
+                });
+            }, { once: true });
+        }
+
+        function flipPrev() {
+            if (isAnimating || currentSpread <= 0) return;
+            isAnimating = true;
+
+            const wrapper = document.querySelector('.notebook-wrapper');
+            const flipper = document.createElement('div');
+            flipper.className = 'page left flipping-page';
+            flipper.style.transformOrigin = 'right center';
+            flipper.innerHTML = `
+                <div class="front"><div class="page-content">${document.getElementById('content-left').innerHTML}</div></div>
+                <div class="back"><div class="page-content">${getHtml(currentSpread - 1, 'right')}</div></div>
+            `;
+            flipper.querySelector('.back').style.transform = 'rotateY(-180deg)';
+            wrapper.appendChild(flipper);
+
+            document.getElementById('content-left').innerHTML = getHtml(currentSpread - 1, 'left');
+            document.getElementById('num-left').innerText = (currentSpread - 1) * 2;
+
+            void flipper.offsetWidth;
+            flipper.style.transform = 'rotateY(180deg)';
+
+            flipper.addEventListener('transitionend', () => {
+                flipper.style.transition = 'none';
+                flipper.style.transform = 'rotateY(0deg)';
+
+                document.getElementById('content-right').innerHTML = getHtml(currentSpread - 1, 'right');
+                document.getElementById('num-right').innerText = (currentSpread - 1) * 2 + 1;
+
+                requestAnimationFrame(() => {
+                    requestAnimationFrame(() => {
+                        flipper.remove();
+                        currentSpread--;
+                        isAnimating = false;
+                        triggerMathJax();
+                        updateProgress();
+                        updateNav();
+                        setTimeout(() => initPageSimulations(), 50);
+                    });
+                });
+            }, { once: true });
+        }
+
+        function updateNav() {
+            document.querySelector('.btn-prev').style.display = currentSpread === 0 ? 'none' : 'block';
+            document.querySelector('.btn-next').style.display = currentSpread >= maxSpreads ? 'none' : 'block';
+        }
+
+        function goToSpread(n) {
+            if (isAnimating || n === currentSpread) return;
+            currentSpread = n;
+            initSpread();
+        }
+
+        // ══════════════════════════════════════════════
+        // 2. HIGHLIGHTER TOOL
+        // ══════════════════════════════════════════════
+        let currentColor = '#AAD0FF';
+        function setColor(c, el) {
+            currentColor = c;
+            document.querySelectorAll('.color-dot').forEach(d => d.classList.remove('active'));
+            el.classList.add('active');
+        }
+        function highlightSelection() {
+            const sel = window.getSelection();
+            if (!sel.rangeCount || sel.isCollapsed) return;
+            const range = sel.getRangeAt(0);
+            const span = document.createElement('span');
+            span.className = 'highlighted';
+            span.style.backgroundColor = currentColor;
+            try { range.surroundContents(span); } catch (e) { /* cross-boundary */ }
+            sel.removeAllRanges();
+        }
+        function clearHighlights() {
+            document.querySelectorAll('.highlighted').forEach(el => {
+                const parent = el.parentNode;
+                parent.replaceChild(document.createTextNode(el.textContent), el);
+            });
+        }
+
+        // ══════════════════════════════════════════════
+        // 3. FULLSCREEN
+        // ══════════════════════════════════════════════
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(() => {});
+            } else {
+                document.exitFullscreen();
+            }
+        }
+
+        // ══════════════════════════════════════════════
+        // 4. KEYBOARD NAV
+        // ══════════════════════════════════════════════
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') flipNext();
+            if (e.key === 'ArrowLeft') flipPrev();
+        });
+
+        // ══════════════════════════════════════════════
+        // 5. SIMULATION & GRAPH ENGINE
+        // ══════════════════════════════════════════════
+        window.sims = {};
+        window.graphs = {};
+        let activeLoops = [];
+
+        function initPageSimulations() {
+            activeLoops.forEach(id => cancelAnimationFrame(id));
+            activeLoops = [];
+            window.sims = {};
+            window.graphs = {};
+
+            document.querySelectorAll('.page-content .sim-canvas, .page-content .hd-graph').forEach(c => {
+                // Skip if already initialized
+                if (c._initialized) return;
+            });
+
+            // Simulators
+            document.querySelectorAll('.page-content .sim-canvas').forEach(canvas => {
+                const type = canvas.getAttribute('data-sim');
+                if (type === 'constructor-concavo') window.sims[type] = new RayBuilder(canvas, 'concavo');
+                if (type === 'constructor-convexo') window.sims[type] = new RayBuilder(canvas, 'convexo');
+                if (type === 'casos-animados') window.sims[type] = new AnimatedCases(canvas);
+                if (type === 'ecuacion-gauss') window.sims[type] = new GaussSimulator(canvas);
+                if (type === 'congratulations') window.sims[type] = new Congratulations(canvas);
+            });
+
+            // Graphs
+            document.querySelectorAll('.page-content .hd-graph').forEach(canvas => {
+                const type = canvas.getAttribute('data-graph');
+                if (type === 'di-vs-do-concavo') window.graphs[type] = new GraphDivsDo(canvas, 20);
+                if (type === 'di-vs-do-convexo') window.graphs[type] = new GraphDivsDo(canvas, -20);
+                if (type === 'm-vs-do') window.graphs[type] = new GraphMvsDo(canvas);
+                if (type === 'heatmap-gauss') window.graphs[type] = new HeatmapGauss(canvas);
+                if (type === 'conjugados') window.graphs[type] = new GraphConjugados(canvas);
+            });
+        }
+
+        // ── Drawing Utilities ──
+        const D = {
+            fixCanvas(c) {
+                const rect = c.parentElement.getBoundingClientRect();
+                const dpr = window.devicePixelRatio || 1;
+                const h = parseInt(c.getAttribute('height')) || 300;
+                c.width = rect.width * dpr;
+                c.height = h * dpr;
+                c.style.width = rect.width + 'px';
+                c.style.height = h + 'px';
+                const ctx = c.getContext('2d');
+                ctx.scale(dpr, dpr);
+                return { ctx, w: rect.width, h: h };
+            },
+            grid(ctx, w, h) {
+                ctx.strokeStyle = 'rgba(100,140,200,0.10)';
+                ctx.lineWidth = 0.5;
+                for (let x = 0; x < w; x += 24) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+                for (let y = 0; y < h; y += 24) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+            },
+            arrow(ctx, x1, y1, x2, y2, c, lw = 2, dashed = false) {
+                ctx.beginPath();
+                ctx.strokeStyle = c;
+                ctx.lineWidth = lw;
+                if (dashed) ctx.setLineDash([5, 5]); else ctx.setLineDash([]);
+                ctx.moveTo(x1, y1);
+                ctx.lineTo(x2, y2);
+                ctx.stroke();
+                ctx.setLineDash([]);
+                const a = Math.atan2(y2 - y1, x2 - x1);
+                const sz = 7;
+                ctx.beginPath();
+                ctx.fillStyle = c;
+                ctx.moveTo(x2, y2);
+                ctx.lineTo(x2 - sz * Math.cos(a - 0.5), y2 - sz * Math.sin(a - 0.5));
+                ctx.lineTo(x2 - sz * Math.cos(a + 0.5), y2 - sz * Math.sin(a + 0.5));
+                ctx.fill();
+            },
+            mirror(ctx, cx, cy, r, type, h = 0.8) {
+                ctx.beginPath();
+                if (type === 'concavo') {
+                    ctx.arc(cx + r, cy, r, Math.PI - h, Math.PI + h);
+                } else {
+                    ctx.arc(cx - r, cy, r, -h, h);
+                }
+                ctx.strokeStyle = '#5080C0';
+                ctx.lineWidth = 4;
+                ctx.stroke();
+                // Hatching
+                ctx.beginPath();
+                ctx.strokeStyle = '#A0C0E0';
+                ctx.lineWidth = 1;
+                const startA = type === 'concavo' ? Math.PI - h + 0.05 : -h + 0.05;
+                const endA = type === 'concavo' ? Math.PI + h - 0.05 : h - 0.05;
+                const centerX = type === 'concavo' ? cx + r : cx - r;
+                for (let a = startA; a <= endA; a += 0.12) {
+                    const hx = centerX + r * Math.cos(a);
+                    const hy = cy + r * Math.sin(a);
+                    const dx = type === 'concavo' ? 7 : -7;
+                    ctx.moveTo(hx, hy);
+                    ctx.lineTo(hx + dx, hy + 7);
+                }
+                ctx.stroke();
+            },
+            label(ctx, text, x, y, color = '#2A3A5A', size = 11) {
+                ctx.font = `bold ${size}px Nunito, sans-serif`;
+                ctx.fillStyle = color;
+                ctx.fillText(text, x, y);
+            },
+            dot(ctx, x, y, r, color) {
+                ctx.beginPath();
+                ctx.arc(x, y, r, 0, Math.PI * 2);
+                ctx.fillStyle = color;
+                ctx.fill();
+            }
+        };
+
+        // ── RayBuilder (Concavo/Convexo) ──
+        class RayBuilder {
+            constructor(canvas, type) {
+                this.type = type;
+                const { ctx, w, h } = D.fixCanvas(canvas);
+                this.ctx = ctx; this.w = w; this.h = h;
+                this.f = type === 'concavo' ? 30 : -30;
+                this.ho = 35;
+                this.doVal = type === 'concavo' ? 50 : 35;
+
+                const inp = document.getElementById(`do-${type}`);
+                const lbl = document.getElementById(`val-do-${type}`);
+                if (inp) {
+                    this.doVal = parseFloat(inp.value);
+                    inp.oninput = (e) => {
+                        this.doVal = parseFloat(e.target.value);
+                        lbl.innerText = this.doVal;
+                        this.draw();
+                    };
+                }
+                this.draw();
+            }
+            draw() {
+                const ctx = this.ctx;
+                ctx.clearRect(0, 0, this.w, this.h);
+                D.grid(ctx, this.w, this.h);
+
+                const cy = this.h / 2;
+                const vx = this.type === 'concavo' ? this.w * 0.65 : this.w * 0.35;
+                const scl = 2.5;
+
+                // Eje principal
+                ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(this.w, cy);
+                ctx.strokeStyle = '#8A9AB8'; ctx.lineWidth = 1; ctx.setLineDash([6, 3]); ctx.stroke(); ctx.setLineDash([]);
+
+                // Espejo
+                D.mirror(ctx, vx, cy, Math.abs(this.f) * scl, this.type);
+
+                // Puntos
+                const fx = this.type === 'concavo' ? vx - this.f * scl : vx + Math.abs(this.f) * scl;
+                const cx_pos = this.type === 'concavo' ? vx - 2 * this.f * scl : vx + 2 * Math.abs(this.f) * scl;
+
+                D.dot(ctx, fx, cy, 4, '#D05050');
+                D.label(ctx, 'F', fx - 5, cy - 10, '#D05050');
+                D.dot(ctx, cx_pos, cy, 4, '#5080C0');
+                D.label(ctx, 'C', cx_pos - 5, cy - 10, '#5080C0');
+                D.dot(ctx, vx, cy, 3, '#2A3A5A');
+                D.label(ctx, 'V', vx + 5, cy - 8, '#2A3A5A');
+
+                // Objeto
+                const ox = this.type === 'concavo' ? vx - this.doVal * scl : vx + this.doVal * scl;
+                D.arrow(ctx, ox, cy, ox, cy - this.ho, '#208050', 3);
+                D.label(ctx, 'Objeto', ox - 20, cy - this.ho - 8, '#208050', 10);
+
+                // Imagen (Gauss)
+                if (Math.abs(this.doVal - Math.abs(this.f)) > 0.5) {
+                    const di = (this.doVal * this.f) / (this.doVal - this.f);
+                    const m = -di / this.doVal;
+                    const hi = m * this.ho;
+                    const ix = this.type === 'concavo' ? vx - di * scl : vx + di * scl;
+
+                    // Rayos
+                    // Rayo 1: Paralelo → Foco (dorado)
+                    ctx.beginPath(); ctx.moveTo(ox, cy - this.ho); ctx.lineTo(vx, cy - this.ho);
+                    ctx.strokeStyle = '#C0A030'; ctx.lineWidth = 1.5; ctx.stroke();
+
+                    if (this.type === 'concavo') {
+                        if (di > 0) {
+                            D.arrow(ctx, vx, cy - this.ho, ix, cy - hi, '#C0A030', 1.5);
+                        } else {
+                            D.arrow(ctx, vx, cy - this.ho, vx + 50, cy - this.ho + 50 * (this.ho) / (vx - fx), '#C0A030', 1.5);
+                            // Extension punteada
+                            ctx.beginPath(); ctx.moveTo(vx, cy - this.ho);
+                            ctx.lineTo(ix, cy - hi);
+                            ctx.strokeStyle = '#C0A030'; ctx.setLineDash([4, 4]); ctx.stroke(); ctx.setLineDash([]);
+                        }
+                    } else {
+                        D.arrow(ctx, vx, cy - this.ho, ox, cy - this.ho + (this.ho * this.doVal * scl) / (Math.abs(this.f) * scl), '#C0A030', 1.5);
+                        ctx.beginPath(); ctx.moveTo(vx, cy - this.ho); ctx.lineTo(fx, cy);
+                        ctx.strokeStyle = '#C0A030'; ctx.setLineDash([4, 4]); ctx.lineWidth = 1; ctx.stroke(); ctx.setLineDash([]);
+                    }
+
+                    // Rayo 2: Central (rojo)
+                    if (this.type === 'concavo') {
+                        ctx.beginPath(); ctx.moveTo(ox, cy - this.ho); ctx.lineTo(cx_pos, cy);
+                        ctx.strokeStyle = '#D05050'; ctx.lineWidth = 1.5; ctx.stroke();
+                        if (di > 0) {
+                            ctx.beginPath(); ctx.moveTo(cx_pos, cy); ctx.lineTo(ix, cy - hi);
+                            ctx.stroke();
+                        }
+                    } else {
+                        ctx.beginPath(); ctx.moveTo(ox, cy - this.ho); ctx.lineTo(vx, cy - this.ho * (vx - ox) / (cx_pos - ox));
+                        ctx.strokeStyle = '#D05050'; ctx.lineWidth = 1.5; ctx.stroke();
+                        ctx.beginPath(); ctx.moveTo(vx, cy - this.ho * (vx - ox) / (cx_pos - ox)); ctx.lineTo(cx_pos, cy);
+                        ctx.strokeStyle = '#D05050'; ctx.setLineDash([4, 4]); ctx.stroke(); ctx.setLineDash([]);
+                    }
+
+                    // Imagen
+                    if (di > 0) {
+                        D.arrow(ctx, ix, cy, ix, cy - hi, '#D05050', 3);
+                        D.label(ctx, 'Imagen Real', ix - 30, cy - hi + (hi > 0 ? -8 : 15), '#D05050', 9);
+                    } else {
+                        D.arrow(ctx, ix, cy, ix, cy - hi, '#9060D0', 2.5, true);
+                        D.label(ctx, 'Imagen Virtual', ix - 35, cy - hi + (hi > 0 ? -8 : 15), '#9060D0', 9);
+                    }
+
+                    // Info panel
+                    ctx.fillStyle = 'rgba(255,255,255,0.9)';
+                    ctx.fillRect(5, 5, 150, 60);
+                    ctx.strokeStyle = '#8AAAD0'; ctx.lineWidth = 1;
+                    ctx.strokeRect(5, 5, 150, 60);
+                    D.label(ctx, `do = ${this.doVal.toFixed(0)} cm`, 12, 22, '#2A3A5A', 10);
+                    D.label(ctx, `di = ${di.toFixed(1)} cm`, 12, 36, di > 0 ? '#D05050' : '#9060D0', 10);
+                    D.label(ctx, `m = ${m.toFixed(2)}`, 12, 50, '#2A3A5A', 10);
+                    D.label(ctx, di > 0 ? 'REAL' : 'VIRTUAL', 12, 62, di > 0 ? '#D05050' : '#9060D0', 10);
+                }
+            }
+        }
+
+        // ── Gauss Simulator ──
+        class GaussSimulator {
+            constructor(c) {
+                const { ctx, w, h } = D.fixCanvas(c);
+                this.ctx = ctx; this.w = w; this.h = h;
+                this.inpDo = document.getElementById('sim3-do');
+                this.inpF = document.getElementById('sim3-f');
+                this.lblDo = document.getElementById('val-sim3-do');
+                this.lblF = document.getElementById('val-sim3-f');
+                const update = () => { this.draw(); this.updateText(); };
+                if (this.inpDo) this.inpDo.oninput = update;
+                if (this.inpF) this.inpF.oninput = update;
+                update();
+            }
+            updateText() {
+                let d_o = parseFloat(this.inpDo.value);
+                let f = parseFloat(this.inpF.value);
+                if (this.lblDo) this.lblDo.innerText = d_o;
+                if (this.lblF) this.lblF.innerText = f;
+                let d_i = (d_o * f) / (d_o - f);
+                let m = -d_i / d_o;
+                const res = document.getElementById('sim3-results');
+                if (!res) return;
+                if (Math.abs(d_o - f) < 0.5) {
+                    res.innerHTML = `<p style="font-size:14px;"><b>⚠️ Imagen en el infinito</b> — Los rayos reflejados son paralelos.</p>`;
+                } else {
+                    const tipo = d_i > 0 ? 'REAL e INVERTIDA' : 'VIRTUAL y DERECHA';
+                    const color = d_i > 0 ? '#D05050' : '#9060D0';
+                    res.innerHTML = `
+                        <p style="font-size:14px;"><b>Resultados:</b></p>
+                        <p style="font-size:14px;">$d_i = ${d_i.toFixed(2)}$ cm</p>
+                        <p style="font-size:14px;">$m = ${m.toFixed(3)}$</p>
+                        <p style="color:${color}; font-weight:bold; font-size:14px;">Imagen ${tipo}</p>
+                    `;
+                }
+                triggerMathJax();
+            }
+            draw() {
+                const ctx = this.ctx;
+                ctx.clearRect(0, 0, this.w, this.h);
+                D.grid(ctx, this.w, this.h);
+
+                let d_o = parseFloat(this.inpDo.value);
+                let f = parseFloat(this.inpF.value);
+                if (f === 0) f = 0.1;
+                let d_i = (d_o * f) / (d_o - f);
+                let m = -d_i / d_o;
+                const cy = this.h / 2;
+                const vx = this.w / 2;
+                const scl = 2;
+
+                // Eje
+                ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(this.w, cy);
+                ctx.strokeStyle = '#8A9AB8'; ctx.lineWidth = 1; ctx.setLineDash([6, 3]); ctx.stroke(); ctx.setLineDash([]);
+
+                // Espejo
+                const type = f > 0 ? 'concavo' : 'convexo';
+                D.mirror(ctx, vx, cy, Math.abs(f) * scl, type);
+
+                // F y C
+                const fDir = f > 0 ? -1 : 1;
+                D.dot(ctx, vx + f * scl * fDir, cy, 4, '#D05050');
+                D.label(ctx, 'F', vx + f * scl * fDir - 5, cy - 10, '#D05050');
+                D.dot(ctx, vx + 2 * f * scl * fDir, cy, 4, '#5080C0');
+                D.label(ctx, 'C', vx + 2 * f * scl * fDir - 5, cy - 10, '#5080C0');
+
+                // Objeto
+                const ox = vx - d_o * scl;
+                D.arrow(ctx, ox, cy, ox, cy - 35, '#208050', 3);
+                D.label(ctx, 'Obj', ox - 12, cy - 40, '#208050', 10);
+
+                // Imagen
+                if (Math.abs(d_o - f) > 0.5) {
+                    const ix = vx - d_i * scl;
+                    const imgH = 35 * m;
+                    if (ix > 0 && ix < this.w) {
+                        D.arrow(ctx, ix, cy, ix, cy - imgH, d_i > 0 ? '#D05050' : '#9060D0', 3, d_i < 0);
+                    }
+                }
+            }
+        }
+
+        // ── Animated Cases ──
+        class AnimatedCases {
+            constructor(c) {
+                const { ctx, w, h } = D.fixCanvas(c);
+                this.ctx = ctx; this.w = w; this.h = h;
+                this.doVal = 120; this.f = 30; this.dir = -0.5; this.playing = true;
+                this.lbl = document.getElementById('caso-label');
+                this.loop = () => {
+                    if (this.playing) { this.update(); this.draw(); }
+                    this.animId = requestAnimationFrame(this.loop);
+                };
+                this.loop();
+                activeLoops.push(this.animId);
+            }
+            togglePlay() { this.playing = !this.playing; }
+            update() {
+                this.doVal += this.dir;
+                if (this.doVal < 10) this.dir = 0.5;
+                if (this.doVal > 120) this.dir = -0.5;
+
+                if (this.lbl) {
+                    if (this.doVal > 2 * this.f) this.lbl.innerText = "Real, Invertida, Reducida";
+                    else if (Math.abs(this.doVal - 2 * this.f) < 1) this.lbl.innerText = "Real, Igual (en 2f)";
+                    else if (this.doVal > this.f) this.lbl.innerText = "Real, Invertida, Ampliada";
+                    else if (Math.abs(this.doVal - this.f) < 1) this.lbl.innerText = "∞ (Infinito)";
+                    else this.lbl.innerText = "Virtual, Derecha, Ampliada";
+                }
+            }
+            draw() {
+                const ctx = this.ctx;
+                ctx.clearRect(0, 0, this.w, this.h);
+                D.grid(ctx, this.w, this.h);
+
+                const cy = this.h / 2;
+                const vx = this.w / 2 + 50;
+                const scl = 1.8;
+
+                ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(this.w, cy);
+                ctx.strokeStyle = '#8A9AB8'; ctx.lineWidth = 1; ctx.setLineDash([6, 3]); ctx.stroke(); ctx.setLineDash([]);
+
+                D.mirror(ctx, vx, cy, this.f * scl, 'concavo');
+
+                D.dot(ctx, vx - this.f * scl, cy, 3, '#D05050');
+                D.label(ctx, 'F', vx - this.f * scl - 5, cy - 8, '#D05050', 10);
+                D.dot(ctx, vx - 2 * this.f * scl, cy, 3, '#5080C0');
+                D.label(ctx, 'C', vx - 2 * this.f * scl - 5, cy - 8, '#5080C0', 10);
+
+                const ox = vx - this.doVal * scl;
+                D.arrow(ctx, ox, cy, ox, cy - 25, '#208050', 3);
+
+                if (Math.abs(this.doVal - this.f) > 0.5) {
+                    let d_i = (this.doVal * this.f) / (this.doVal - this.f);
+                    let m = -d_i / this.doVal;
+                    const ix = vx - d_i * scl;
+                    if (ix > -50 && ix < this.w + 50) {
+                        const imgH = Math.max(-80, Math.min(80, 25 * m));
+                        D.arrow(ctx, ix, cy, ix, cy - imgH, d_i > 0 ? '#D05050' : '#9060D0', 3, d_i < 0);
+                    }
+                }
+            }
+        }
+
+        // ── Congratulations ──
+        class Congratulations {
+            constructor(c) {
+                const { ctx, w, h } = D.fixCanvas(c);
+                this.ctx = ctx; this.w = w; this.h = h;
+                this.particles = [];
+                for (let i = 0; i < 30; i++) {
+                    this.particles.push({
+                        x: Math.random() * w, y: Math.random() * h,
+                        vx: (Math.random() - 0.5) * 2, vy: (Math.random() - 0.5) * 2,
+                        r: Math.random() * 3 + 1,
+                        c: ['#FFD700', '#5080C0', '#40B880', '#D05050', '#9060D0'][Math.floor(Math.random() * 5)]
+                    });
+                }
+                this.loop = () => { this.draw(); this.animId = requestAnimationFrame(this.loop); };
+                this.loop();
+                activeLoops.push(this.animId);
+            }
+            draw() {
+                const ctx = this.ctx;
+                ctx.clearRect(0, 0, this.w, this.h);
+                this.particles.forEach(p => {
+                    p.x += p.vx; p.y += p.vy;
+                    if (p.x < 0 || p.x > this.w) p.vx *= -1;
+                    if (p.y < 0 || p.y > this.h) p.vy *= -1;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                    ctx.fillStyle = p.c;
+                    ctx.globalAlpha = 0.6;
+                    ctx.fill();
+                    ctx.globalAlpha = 1;
+                });
+            }
+        }
+
+        // ── GRAPHS ──
+        class GraphDivsDo {
+            constructor(c, f) {
+                const { ctx, w, h } = D.fixCanvas(c);
+                this.ctx = ctx; this.w = w; this.h = h;
+                this.f = f;
+                const inp = document.getElementById('f-graph1');
+                const lbl = document.getElementById('val-f-graph1');
+                if (inp && f > 0) {
+                    inp.oninput = (e) => { this.f = parseFloat(e.target.value); if (lbl) lbl.innerText = this.f; this.draw(); };
+                    this.f = parseFloat(inp.value);
+                }
+                this.draw();
+            }
+            draw() {
+                const ctx = this.ctx;
+                ctx.clearRect(0, 0, this.w, this.h);
+                D.grid(ctx, this.w, this.h);
+
+                const ox = 50, oy = this.h / 2;
+                const sx = (this.w - 70) / 100, sy = (this.h - 40) / 200;
+
+                // Axes
+                ctx.beginPath(); ctx.moveTo(ox, 5); ctx.lineTo(ox, this.h - 5);
+                ctx.moveTo(5, oy); ctx.lineTo(this.w - 5, oy);
+                ctx.strokeStyle = '#2A3A5A'; ctx.lineWidth = 1.5; ctx.stroke();
+                D.label(ctx, 'do', this.w - 25, oy + 15, '#2A3A5A', 12);
+                D.label(ctx, 'di', ox + 8, 15, '#2A3A5A', 12);
+
+                // Asymptote
+                if (this.f > 0) {
+                    ctx.beginPath(); ctx.moveTo(ox + this.f * sx, 0); ctx.lineTo(ox + this.f * sx, this.h);
+                    ctx.strokeStyle = '#C0A030'; ctx.setLineDash([5, 5]); ctx.lineWidth = 1; ctx.stroke(); ctx.setLineDash([]);
+                    D.label(ctx, 'f', ox + this.f * sx - 5, this.h - 8, '#C0A030', 10);
+                }
+
+                // Curve
+                ctx.beginPath();
+                ctx.strokeStyle = this.f > 0 ? '#5080C0' : '#40B880';
+                ctx.lineWidth = 2.5;
+                let started = false;
+                for (let do_val = 1; do_val < 100; do_val += 0.5) {
+                    if (Math.abs(do_val - this.f) < 1.5) { started = false; continue; }
+                    let di = (do_val * this.f) / (do_val - this.f);
+                    let x = ox + do_val * sx;
+                    let y = oy - di * sy;
+                    if (y > 5 && y < this.h - 5) {
+                        if (!started) { ctx.moveTo(x, y); started = true; }
+                        else ctx.lineTo(x, y);
+                    } else started = false;
+                }
+                ctx.stroke();
+
+                // Special points
+                if (this.f > 0) {
+                    // (2f, 2f)
+                    const px = ox + 2 * this.f * sx, py = oy - 2 * this.f * sy;
+                    if (py > 5 && py < this.h - 5) {
+                        D.dot(ctx, px, py, 4, '#D05050');
+                        D.label(ctx, '(2f,2f)', px + 5, py - 5, '#D05050', 9);
+                    }
+                }
+            }
+        }
+
+        class GraphMvsDo {
+            constructor(c) {
+                const { ctx, w, h } = D.fixCanvas(c);
+                this.ctx = ctx; this.w = w; this.h = h;
+                this.type = 'concavo';
+                this.draw();
+            }
+            setTipo(t) { this.type = t; this.draw(); }
+            draw() {
+                const ctx = this.ctx;
+                ctx.clearRect(0, 0, this.w, this.h);
+                D.grid(ctx, this.w, this.h);
+
+                const ox = 35, oy = this.h / 2;
+                const sx = (this.w - 50) / 100, sy = 25;
+                let f = this.type === 'concavo' ? 20 : -20;
+
+                // Axes
+                ctx.beginPath(); ctx.moveTo(ox, 5); ctx.lineTo(ox, this.h - 5);
+                ctx.moveTo(5, oy); ctx.lineTo(this.w - 5, oy);
+                ctx.strokeStyle = '#2A3A5A'; ctx.lineWidth = 1.5; ctx.stroke();
+                D.label(ctx, 'do', this.w - 25, oy + 15, '#2A3A5A', 11);
+                D.label(ctx, 'm', ox + 8, 15, '#2A3A5A', 11);
+
+                // m = 1 and m = -1 lines
+                ctx.beginPath();
+                ctx.moveTo(5, oy - 1 * sy); ctx.lineTo(this.w - 5, oy - 1 * sy);
+                ctx.strokeStyle = '#40B880'; ctx.setLineDash([4, 4]); ctx.lineWidth = 0.8; ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(5, oy + 1 * sy); ctx.lineTo(this.w - 5, oy + 1 * sy);
+                ctx.strokeStyle = '#D05050'; ctx.setLineDash([4, 4]); ctx.stroke(); ctx.setLineDash([]);
+                D.label(ctx, 'm=1', this.w - 35, oy - sy - 3, '#40B880', 9);
+                D.label(ctx, 'm=-1', this.w - 40, oy + sy - 3, '#D05050', 9);
+
+                // Curve
+                ctx.beginPath();
+                ctx.strokeStyle = this.type === 'concavo' ? '#5080C0' : '#40B880';
+                ctx.lineWidth = 2.5;
+                let started = false;
+                for (let do_val = 1; do_val < 100; do_val += 0.5) {
+                    if (Math.abs(do_val - f) < 1) { started = false; continue; }
+                    let di = (do_val * f) / (do_val - f);
+                    let m = -di / do_val;
+                    let x = ox + do_val * sx;
+                    let y = oy - m * sy;
+                    if (y > 5 && y < this.h - 5) {
+                        if (!started) { ctx.moveTo(x, y); started = true; }
+                        else ctx.lineTo(x, y);
+                    } else started = false;
+                }
+                ctx.stroke();
+            }
+        }
+
+        class GraphConjugados {
+            constructor(c) {
+                const { ctx, w, h } = D.fixCanvas(c);
+                this.ctx = ctx; this.w = w; this.h = h;
+                this.draw();
+            }
+            draw() {
+                const ctx = this.ctx;
+                ctx.clearRect(0, 0, this.w, this.h);
+                D.grid(ctx, this.w, this.h);
+
+                const ox = 50, oy = this.h / 2;
+                const sx = 3, sy = 1.5;
+                const f = 20;
+
+                // Axes
+                ctx.beginPath(); ctx.moveTo(ox, 5); ctx.lineTo(ox, this.h - 5);
+                ctx.moveTo(5, oy); ctx.lineTo(this.w - 5, oy);
+                ctx.strokeStyle = '#2A3A5A'; ctx.lineWidth = 1.5; ctx.stroke();
+                D.label(ctx, 'do', this.w - 25, oy + 15, '#2A3A5A', 11);
+                D.label(ctx, 'di', ox + 8, 15, '#2A3A5A', 11);
+
+                // Cóncavo curve
+                ctx.beginPath(); ctx.strokeStyle = '#5080C0'; ctx.lineWidth = 2;
+                let started = false;
+                for (let do_val = 1; do_val < 100; do_val += 0.5) {
+                    if (Math.abs(do_val - f) < 1.5) { started = false; continue; }
+                    let di = (do_val * f) / (do_val - f);
+                    let x = ox + do_val * sx, y = oy - di * sy;
+                    if (y > 5 && y < this.h - 5 && x < this.w - 5) {
+                        if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
+                    } else started = false;
+                }
+                ctx.stroke();
+
+                // Convexo curve
+                ctx.beginPath(); ctx.strokeStyle = '#40B880'; ctx.lineWidth = 2;
+                started = false;
+                for (let do_val = 1; do_val < 100; do_val += 0.5) {
+                    let di = (do_val * (-f)) / (do_val - (-f));
+                    let x = ox + do_val * sx, y = oy - di * sy;
+                    if (y > 5 && y < this.h - 5 && x < this.w - 5) {
+                        if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
+                    } else started = false;
+                }
+                ctx.stroke();
+
+                // Special point (2f, 2f)
+                D.dot(ctx, ox + 2 * f * sx, oy - 2 * f * sy, 5, '#D05050');
+                D.label(ctx, '(2f, 2f)', ox + 2 * f * sx + 5, oy - 2 * f * sy - 5, '#D05050', 9);
+
+                // Legend
+                ctx.fillStyle = 'rgba(255,255,255,0.9)';
+                ctx.fillRect(this.w - 110, 8, 100, 35);
+                ctx.strokeStyle = '#C8D8F0'; ctx.strokeRect(this.w - 110, 8, 100, 35);
+                ctx.beginPath(); ctx.moveTo(this.w - 105, 20); ctx.lineTo(this.w - 80, 20);
+                ctx.strokeStyle = '#5080C0'; ctx.lineWidth = 2; ctx.stroke();
+                D.label(ctx, 'Cóncavo', this.w - 75, 24, '#5080C0', 9);
+                ctx.beginPath(); ctx.moveTo(this.w - 105, 35); ctx.lineTo(this.w - 80, 35);
+                ctx.strokeStyle = '#40B880'; ctx.lineWidth = 2; ctx.stroke();
+                D.label(ctx, 'Convexo', this.w - 75, 39, '#40B880', 9);
+            }
+        }
+
+        class HeatmapGauss {
+            constructor(c) {
+                const { ctx, w, h } = D.fixCanvas(c);
+                this.ctx = ctx; this.w = w; this.h = h;
+                this.draw();
+            }
+            draw() {
+                const ctx = this.ctx;
+                const id = ctx.createImageData(this.w, this.h);
+                const ox = this.w / 2, oy = this.h / 2;
+                for (let y = 0; y < this.h; y++) {
+                    for (let x = 0; x < this.w; x++) {
+                        let do_val = (x - ox) / 2;
+                        let f = (oy - y) / 2;
+                        let di = 0;
+                        if (Math.abs(do_val - f) > 0.5 && do_val !== 0) {
+                            di = (do_val * f) / (do_val - f);
+                        }
+                        let i = (y * this.w + x) * 4;
+                        if (di > 0) {
+                            const intensity = Math.min(1, Math.abs(di) / 50);
+                            id.data[i] = 80; id.data[i + 1] = 128; id.data[i + 2] = Math.floor(192 + 63 * intensity);
+                        } else if (di < 0) {
+                            const intensity = Math.min(1, Math.abs(di) / 50);
+                            id.data[i] = Math.floor(208 + 47 * intensity); id.data[i + 1] = 80; id.data[i + 2] = 80;
+                        } else {
+                            id.data[i] = 248; id.data[i + 1] = 250; id.data[i + 2] = 255;
+                        }
+                        id.data[i + 3] = 255;
+                    }
+                }
+                ctx.putImageData(id, 0, 0);
+
+                // Labels
+                ctx.fillStyle = 'rgba(255,255,255,0.8)';
+                ctx.fillRect(5, 5, 170, 30);
+                D.label(ctx, 'Eje X: do | Eje Y: f', 10, 22, '#2A3A5A', 11);
+
+                // Legend
+                ctx.fillStyle = 'rgba(255,255,255,0.8)';
+                ctx.fillRect(this.w - 120, 5, 115, 45);
+                ctx.fillStyle = '#5080FF'; ctx.fillRect(this.w - 115, 12, 12, 12);
+                D.label(ctx, 'Real (di > 0)', this.w - 98, 22, '#2A3A5A', 9);
+                ctx.fillStyle = '#D05050'; ctx.fillRect(this.w - 115, 30, 12, 12);
+                D.label(ctx, 'Virtual (di < 0)', this.w - 98, 40, '#2A3A5A', 9);
+            }
+        }
+
+        // ══════════════════════════════════════════════
+        // 6. INIT
+        // ══════════════════════════════════════════════
+        setTimeout(() => {
+            initSpread();
+        }, 500);
+    </script>
+</body>
+</html>
